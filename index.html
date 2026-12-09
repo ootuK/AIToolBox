@@ -20,7 +20,7 @@
     };
   </script>
   <style>
-    /* カスタムレンジスライダー（スマホでも掴みやすいサイズ） */
+    /* カスタムレンジスライダー（PC・スマホ両対応） */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -70,14 +70,14 @@
       border: 2.5px solid #ffffff;
     }
 
-    /* アコーディオン（details）の矢印回転アニメーション */
+    /* アコーディオン（details） */
     details > summary {
       list-style: none;
     }
     details > summary::-webkit-details-marker {
       display: none;
     }
-    details[open] .accordion-chevron {
+    details[open] > summary .accordion-chevron {
       transform: rotate(180deg);
     }
 
@@ -94,492 +94,665 @@
     #toast {
       opacity: 0;
       pointer-events: none;
+      transform: translateY(8px);
       transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
     #toast.show {
       opacity: 1;
       pointer-events: auto;
+      transform: translateY(0);
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-indigo-500/30 overflow-x-hidden transition-colors duration-200">
 
-  <!-- ネイティブアプリ風シンプルヘッダー -->
+  <!-- ==================== ヘッダー（上部タブ廃止・極力シンプル） ==================== -->
   <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl">
-    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-      <!-- 左側：ホーム時はロゴ、ツール画面時は戻るボタン＋ツール名 -->
-      <div class="flex items-center gap-2 min-w-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <!-- 左：ホーム時はロゴ＆タイトル／ツール時は「← 一覧へ」＆ツール名 -->
+      <div class="flex items-center gap-3 min-w-0">
         <button id="btnBackHome" type="button"
-          class="hidden items-center gap-1 -ml-2 px-2.5 min-h-[44px] rounded-xl text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 active:scale-95 transition-all cursor-pointer shrink-0"
-          aria-label="ホームに戻る">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          class="hidden items-center gap-1.5 -ml-2 px-3 min-h-[44px] rounded-xl text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 active:scale-95 transition-all cursor-pointer shrink-0"
+          aria-label="一覧へ戻る">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
           </svg>
-          <span>戻る</span>
+          <span>一覧へ</span>
         </button>
 
         <div id="homeBrand" class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085" />
             </svg>
           </div>
-          <h1 class="text-base font-bold tracking-tight truncate">Pocket Toolbox</h1>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Pocket Toolbox</h1>
         </div>
 
-        <h1 id="toolTitle" class="hidden text-base font-bold tracking-tight truncate"></h1>
+        <div id="toolHeaderSep" class="hidden h-5 w-px bg-slate-200 dark:bg-slate-800 shrink-0"></div>
+        <h1 id="toolTitle" class="hidden text-base sm:text-lg font-bold tracking-tight truncate"></h1>
       </div>
 
-      <!-- 右側：テーマ切替ボタン（44x44px確保） -->
+      <!-- 右：テーマ切替ボタンのみ -->
       <button id="themeToggle" type="button"
         class="w-11 h-11 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all cursor-pointer shrink-0"
-        aria-label="テーマ切替">
+        aria-label="ライト・ダークテーマ切替">
       </button>
     </div>
   </header>
 
-  <!-- メインコンテナ（スリムな中央配置） -->
-  <main class="flex-1 max-w-xl w-full mx-auto px-4 py-6">
+  <!-- ==================== メインコンテナ（ワイド設計） ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
     <!-- ==================== 0. ホーム画面（ツール一覧） ==================== -->
-    <section id="view-home" class="app-view view-animate space-y-5">
-      <div class="px-1">
-        <p class="text-sm text-slate-500 dark:text-slate-400">使用するツールを選んでください</p>
+    <section id="view-home" class="app-view view-animate space-y-6">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">ツール一覧</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">使用するユーティリティを選択してください。すべての処理はブラウザ内で完結します。</p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- 1. パスワード生成 -->
         <button type="button" data-open-view="password"
-          class="home-card group w-full text-left p-4 min-h-[76px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-500/50 active:scale-[0.99] transition-all flex items-center gap-3.5 shadow-xs cursor-pointer">
-          <div class="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          class="group w-full text-left p-5 min-h-[112px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-500/60 hover:shadow-md dark:hover:shadow-indigo-500/5 active:scale-[0.99] transition-all flex items-start gap-4 cursor-pointer">
+          <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z" />
             </svg>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">パスワード生成</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">安全な生成・非表示コピー・記号選択</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-base text-slate-900 dark:text-slate-100">パスワード生成</div>
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">ステルス非表示コピー・最大50個一括生成・28種記号選択</p>
           </div>
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-          </svg>
         </button>
 
-        <!-- 2. UUID 生成 -->
+        <!-- 2. UUID v4 生成 -->
         <button type="button" data-open-view="uuid"
-          class="home-card group w-full text-left p-4 min-h-[76px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500/50 active:scale-[0.99] transition-all flex items-center gap-3.5 shadow-xs cursor-pointer">
-          <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          class="group w-full text-left p-5 min-h-[112px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500/60 hover:shadow-md dark:hover:shadow-emerald-500/5 active:scale-[0.99] transition-all flex items-start gap-4 cursor-pointer">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0 1 19.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 0 0 4.5 10.5a7.464 7.464 0 0 1-1.15 3.993m1.989 3.559A11.209 11.209 0 0 0 8.25 10.5a3.75 3.75 0 1 1 7.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 0 1-3.6 9.75m6.633-4.596a18.666 18.666 0 0 1-2.485 5.33" />
             </svg>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">UUID 生成</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">UUID v4 単発・一括生成</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-base text-slate-900 dark:text-slate-100">UUID v4 生成</div>
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">暗号学的に安全なUUID v4を最大50件一括生成・形式切替</p>
           </div>
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-          </svg>
         </button>
 
         <!-- 3. IP / CIDR 計算 -->
         <button type="button" data-open-view="cidr"
-          class="home-card group w-full text-left p-4 min-h-[76px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-500/50 active:scale-[0.99] transition-all flex items-center gap-3.5 shadow-xs cursor-pointer">
-          <div class="w-11 h-11 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          class="group w-full text-left p-5 min-h-[112px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-sky-500/60 hover:shadow-md dark:hover:shadow-sky-500/5 active:scale-[0.99] transition-all flex items-start gap-4 cursor-pointer">
+          <div class="w-12 h-12 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582" />
             </svg>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">IP / CIDR 計算</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">サブネット・ホスト範囲</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-base text-slate-900 dark:text-slate-100">IP / CIDR 計算</div>
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-sky-500 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">サブネット・ホスト範囲・種別判定・32ビット2進数可視化</p>
           </div>
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-sky-500 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-          </svg>
         </button>
 
-        <!-- 4. 転送時間計算 -->
+        <!-- 4. 転送時間・単位変換 -->
         <button type="button" data-open-view="transfer"
-          class="home-card group w-full text-left p-4 min-h-[76px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500/50 active:scale-[0.99] transition-all flex items-center gap-3.5 shadow-xs cursor-pointer">
-          <div class="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          class="group w-full text-left p-5 min-h-[112px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-amber-500/60 hover:shadow-md dark:hover:shadow-amber-500/5 active:scale-[0.99] transition-all flex items-start gap-4 cursor-pointer">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
             </svg>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">転送時間計算</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">ファイルサイズと回線速度から算出</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-base text-slate-900 dark:text-slate-100">転送時間・単位変換</div>
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">実効効率を考慮した転送時間算出・SI/IECサイズ＆速度換算</p>
           </div>
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-          </svg>
         </button>
 
-        <!-- 5. テキスト / ハッシュ -->
+        <!-- 5. テキスト / JSON / ハッシュ -->
         <button type="button" data-open-view="text"
-          class="home-card group w-full sm:col-span-2 text-left p-4 min-h-[76px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-500/50 active:scale-[0.99] transition-all flex items-center gap-3.5 shadow-xs cursor-pointer">
-          <div class="w-11 h-11 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          class="group w-full text-left p-5 min-h-[112px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-violet-500/60 hover:shadow-md dark:hover:shadow-violet-500/5 active:scale-[0.99] transition-all flex items-start gap-4 cursor-pointer">
+          <div class="w-12 h-12 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />
             </svg>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">テキスト / ハッシュ</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">JSON・Base64・URL・SHA</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-base text-slate-900 dark:text-slate-100">テキスト / JSON / ハッシュ</div>
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">JSON整形・Base64・URL・HTML変換＆SHAリアルタイム照合</p>
           </div>
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-          </svg>
         </button>
       </div>
     </section>
 
     <!-- ==================== 1. パスワード生成 ==================== -->
-    <section id="view-password" class="app-view view-animate hidden space-y-4">
-      <!-- メインアクションボタン -->
-      <div class="flex gap-2.5">
-        <button id="btnPwStealthCopy" type="button"
-          class="flex-1 min-h-[48px] px-4 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 shadow-lg shadow-indigo-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />
-          </svg>
-          <span>表示せず生成＆コピー</span>
-        </button>
+    <section id="view-password" class="app-view view-animate hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <button id="btnPwGen" type="button"
-          class="min-h-[48px] px-4 rounded-2xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.98] transition-all cursor-pointer shrink-0">
-          生成
-        </button>
-      </div>
-
-      <!-- 出力エリア（1個：スッキリ1行カード / 複数：コンパクトリスト） -->
-      <div id="pwOutputWrap" class="space-y-2.5"></div>
-
-      <!-- 1行ミニマル強度バー -->
-      <div class="flex items-center gap-3 px-1">
-        <div class="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <div id="pwStrengthBar" class="h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
-        </div>
-        <span id="pwEntropyLabel" class="font-mono text-xs text-slate-500 dark:text-slate-400 shrink-0">0 bits</span>
-        <span id="pwStrengthText" class="text-xs font-bold shrink-0">-</span>
-      </div>
-
-      <div id="pwError" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400"></div>
-
-      <!-- 基本設定カード -->
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-5">
-        <!-- 文字数スライダー -->
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="pwLenSlider" class="text-xs font-semibold text-slate-500 dark:text-slate-400">文字数</label>
-            <span id="pwLenVal" class="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400">16</span>
-          </div>
-          <input id="pwLenSlider" type="range" min="8" max="64" value="16" class="w-full" />
-        </div>
-
-        <!-- 生成数 -->
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">生成数</span>
-          <div class="flex items-center gap-1.5">
-            <button type="button" class="pw-cnt-chip min-w-[40px] min-h-[36px] rounded-xl text-xs font-mono font-semibold border transition-colors cursor-pointer" data-count="1">1</button>
-            <button type="button" class="pw-cnt-chip min-w-[40px] min-h-[36px] rounded-xl text-xs font-mono font-semibold border transition-colors cursor-pointer" data-count="5">5</button>
-            <button type="button" class="pw-cnt-chip min-w-[40px] min-h-[36px] rounded-xl text-xs font-mono font-semibold border transition-colors cursor-pointer" data-count="10">10</button>
-            <button type="button" class="pw-cnt-chip min-w-[40px] min-h-[36px] rounded-xl text-xs font-mono font-semibold border transition-colors cursor-pointer" data-count="20">20</button>
-            <input id="pwCountInput" type="number" min="1" max="50" value="1"
-              class="w-16 min-h-[36px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-        </div>
-
-        <!-- 文字種スイッチ -->
-        <div class="grid grid-cols-2 gap-2">
-          <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
-            <input id="pwUpper" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
-            <span class="text-sm font-medium">英大文字 <span class="font-mono text-xs text-slate-400">A-Z</span></span>
-          </label>
-          <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
-            <input id="pwLower" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
-            <span class="text-sm font-medium">英小文字 <span class="font-mono text-xs text-slate-400">a-z</span></span>
-          </label>
-          <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
-            <input id="pwDigits" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
-            <span class="text-sm font-medium">数字 <span class="font-mono text-xs text-slate-400">0-9</span></span>
-          </label>
-          <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
-            <input id="pwSymbols" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
-            <span class="text-sm font-medium">記号 <span class="font-mono text-xs text-slate-400">!@#</span></span>
-          </label>
-        </div>
-      </div>
-
-      <!-- 詳細設定（折りたたみアコーディオン） -->
-      <details class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <summary class="px-4 min-h-[48px] flex items-center justify-between text-sm font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-          <span>詳細設定（記号の種類・除外文字）</span>
-          <svg class="accordion-chevron w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-          </svg>
-        </summary>
-
-        <div class="px-4 pb-4 pt-1 space-y-4 border-t border-slate-100 dark:border-slate-800/80">
-          <!-- 紛らわしい文字を除外 -->
-          <label class="flex items-center gap-2.5 pt-2 min-h-[44px] cursor-pointer select-none">
-            <input id="pwExcludeAmb" type="checkbox" class="w-4 h-4 accent-indigo-600" />
-            <span class="text-sm">紛らわしい文字を除外 <span class="font-mono text-xs text-slate-400">(I, l, 1, O, 0)</span></span>
-          </label>
-
-          <!-- 使用する記号の個別選択 -->
-          <div id="symPanel" class="space-y-3 transition-opacity">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">使用する記号</span>
-                <span id="symCountBadge" class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">28 / 28</span>
+        <!-- 左5カラム：生成設定 -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+            <!-- 文字数 -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="pwLenInput" class="text-xs font-semibold text-slate-500 dark:text-slate-400">文字数 (4〜128)</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" class="pw-len-chip px-2.5 min-h-[32px] rounded-lg text-xs font-mono font-semibold border cursor-pointer tabular-nums" data-len="12">12</button>
+                  <button type="button" class="pw-len-chip px-2.5 min-h-[32px] rounded-lg text-xs font-mono font-semibold border cursor-pointer tabular-nums" data-len="16">16</button>
+                  <button type="button" class="pw-len-chip px-2.5 min-h-[32px] rounded-lg text-xs font-mono font-semibold border cursor-pointer tabular-nums" data-len="24">24</button>
+                  <button type="button" class="pw-len-chip px-2.5 min-h-[32px] rounded-lg text-xs font-mono font-semibold border cursor-pointer tabular-nums" data-len="32">32</button>
+                  <input id="pwLenInput" type="number" min="4" max="128" value="16"
+                    class="w-16 min-h-[36px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
               </div>
+              <input id="pwLenSlider" type="range" min="4" max="128" value="16" class="w-full" />
+            </div>
+
+            <!-- 生成個数 -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="pwCountInput" class="text-xs font-semibold text-slate-500 dark:text-slate-400">生成個数 (1〜50)</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" class="pw-cnt-chip px-2.5 min-h-[32px] rounded-lg text-xs font-mono font-semibold border cursor-pointer tabular-nums" data-count="1">1</button>
+                  <button type="button" class="pw-cnt-chip px-2.5 min-h-[32px] rounded-lg text-xs font-mono font-semibold border cursor-pointer tabular-nums" data-count="5">5</button>
+                  <button type="button" class="pw-cnt-chip px-2.5 min-h-[32px] rounded-lg text-xs font-mono font-semibold border cursor-pointer tabular-nums" data-count="10">10</button>
+                  <button type="button" class="pw-cnt-chip px-2.5 min-h-[32px] rounded-lg text-xs font-mono font-semibold border cursor-pointer tabular-nums" data-count="20">20</button>
+                  <input id="pwCountInput" type="number" min="1" max="50" value="1"
+                    class="w-16 min-h-[36px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+              <input id="pwCountSlider" type="range" min="1" max="50" value="1" class="w-full" />
+            </div>
+
+            <!-- 文字種トグル -->
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
+                <input id="pwUpper" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+                <span class="text-sm font-medium">大文字 <span class="font-mono text-xs text-slate-400">A-Z</span></span>
+              </label>
+              <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
+                <input id="pwLower" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+                <span class="text-sm font-medium">小文字 <span class="font-mono text-xs text-slate-400">a-z</span></span>
+              </label>
+              <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
+                <input id="pwDigits" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+                <span class="text-sm font-medium">数字 <span class="font-mono text-xs text-slate-400">0-9</span></span>
+              </label>
+              <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
+                <input id="pwSymbols" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+                <span class="text-sm font-medium">記号 <span class="font-mono text-xs text-slate-400">!@#</span></span>
+              </label>
+            </div>
+
+            <!-- オプション -->
+            <div class="space-y-1.5 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+              <label class="flex items-center gap-2.5 min-h-[44px] cursor-pointer select-none">
+                <input id="pwExcludeAmb" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+                <span class="text-sm">紛らわしい文字を除外 <span class="font-mono text-xs text-slate-400">(0, O, o, 1, l, I, |)</span></span>
+              </label>
+              <label class="flex items-center gap-2.5 min-h-[44px] cursor-pointer select-none">
+                <input id="pwRequireEach" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+                <span class="text-sm">選択した各文字種を最低1文字含める</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 使用する記号の個別選択（PC初期展開・スマホ初期格納） -->
+          <details class="responsive-accordion rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <summary class="px-5 min-h-[50px] flex items-center justify-between text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+              <div class="flex items-center gap-2">
+                <span>使用する記号の個別選択</span>
+                <span id="symCountBadge" class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 tabular-nums">28 / 28</span>
+              </div>
+              <svg class="accordion-chevron w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+              </svg>
+            </summary>
+
+            <div id="symPanel" class="px-5 pb-5 pt-2 space-y-3 border-t border-slate-100 dark:border-slate-800/80 transition-opacity">
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" id="btnSymAll" class="px-2.5 min-h-[32px] rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">すべて</button>
-                <button type="button" id="btnSymSafe" class="px-2.5 min-h-[32px] rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">安全な記号</button>
-                <button type="button" id="btnSymClassic" class="px-2.5 min-h-[32px] rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">定番</button>
-                <button type="button" id="btnSymNone" class="px-2.5 min-h-[32px] rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 cursor-pointer">解除</button>
+                <button type="button" id="btnSymAll" class="px-2.5 min-h-[34px] rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">すべて選択</button>
+                <button type="button" id="btnSymSafe" class="px-2.5 min-h-[34px] rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">安全な記号のみ</button>
+                <button type="button" id="btnSymClassic" class="px-2.5 min-h-[34px] rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">定番記号</button>
+                <button type="button" id="btnSymNone" class="px-2.5 min-h-[34px] rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 cursor-pointer">全解除</button>
+              </div>
+              <div id="symGrid" class="grid grid-cols-7 gap-1.5"></div>
+            </div>
+          </details>
+        </div>
+
+        <!-- 右7カラム：アクション・生成結果・強度メーター -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- アクションボタン群 -->
+          <div class="flex flex-wrap gap-2.5">
+            <button id="btnPwStealthCopy" type="button"
+              class="flex-1 min-w-[210px] min-h-[48px] px-4 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 shadow-lg shadow-indigo-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />
+              </svg>
+              <span>表示せずに生成＆コピー</span>
+            </button>
+
+            <button id="btnPwGen" type="button"
+              class="min-h-[48px] px-4 rounded-2xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.98] transition-all cursor-pointer">
+              再生成
+            </button>
+            <button id="btnPwCopyMain" type="button"
+              class="min-h-[48px] px-4 rounded-2xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.98] transition-all cursor-pointer">
+              コピー
+            </button>
+            <button id="btnPwToggleAll" type="button"
+              class="min-h-[48px] px-4 rounded-2xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.98] transition-all cursor-pointer">
+              一時表示
+            </button>
+          </div>
+
+          <div id="pwError" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-600 dark:text-rose-400"></div>
+
+          <!-- セキュリティ指標カード（常時表示） -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <div class="flex items-center gap-3">
+                <span class="text-slate-500 dark:text-slate-400">文字数: <strong id="pwMetricLen" class="font-mono text-slate-900 dark:text-slate-100 tabular-nums">16</strong></span>
+                <span class="text-slate-500 dark:text-slate-400">エントロピー: <strong id="pwEntropyLabel" class="font-mono text-slate-900 dark:text-slate-100 tabular-nums">0 bits</strong></span>
+              </div>
+              <span id="pwStrengthText" class="px-2.5 py-0.5 rounded-full text-xs font-bold">-</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div id="pwStrengthBar" class="h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- 出力エリア（1個：ヒーローカード / 2個以上：リスト） -->
+          <div id="pwOutputWrap" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. UUID v4 生成 ==================== -->
+    <section id="view-uuid" class="app-view view-animate hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 左4カラム：設定 -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+            <!-- 生成個数 -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="uuidCountInput" class="text-xs font-semibold text-slate-500 dark:text-slate-400">生成個数 (1〜50)</label>
+                <input id="uuidCountInput" type="number" min="1" max="50" value="5"
+                  class="w-16 min-h-[36px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <input id="uuidCountSlider" type="range" min="1" max="50" value="5" class="w-full" />
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="uuid-cnt-chip px-3 min-h-[34px] rounded-xl text-xs font-mono font-semibold border cursor-pointer tabular-nums" data-count="1">1</button>
+                <button type="button" class="uuid-cnt-chip px-3 min-h-[34px] rounded-xl text-xs font-mono font-semibold border cursor-pointer tabular-nums" data-count="5">5</button>
+                <button type="button" class="uuid-cnt-chip px-3 min-h-[34px] rounded-xl text-xs font-mono font-semibold border cursor-pointer tabular-nums" data-count="10">10</button>
+                <button type="button" class="uuid-cnt-chip px-3 min-h-[34px] rounded-xl text-xs font-mono font-semibold border cursor-pointer tabular-nums" data-count="20">20</button>
               </div>
             </div>
 
-            <div id="symGrid" class="grid grid-cols-7 gap-1.5"></div>
-          </div>
-        </div>
-      </details>
-    </section>
-
-    <!-- ==================== 2. UUID 生成 ==================== -->
-    <section id="view-uuid" class="app-view view-animate hidden space-y-4">
-      <button id="btnUuidGenCopy" type="button"
-        class="w-full min-h-[48px] px-4 rounded-2xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
-        </svg>
-        <span>生成してコピー</span>
-      </button>
-
-      <!-- 設定カード -->
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">生成数</span>
-          <div class="flex items-center gap-1.5">
-            <button type="button" class="uuid-cnt-chip min-w-[40px] min-h-[36px] rounded-xl text-xs font-mono font-semibold border transition-colors cursor-pointer" data-count="1">1</button>
-            <button type="button" class="uuid-cnt-chip min-w-[40px] min-h-[36px] rounded-xl text-xs font-mono font-semibold border transition-colors cursor-pointer" data-count="5">5</button>
-            <button type="button" class="uuid-cnt-chip min-w-[40px] min-h-[36px] rounded-xl text-xs font-mono font-semibold border transition-colors cursor-pointer" data-count="10">10</button>
-            <button type="button" class="uuid-cnt-chip min-w-[40px] min-h-[36px] rounded-xl text-xs font-mono font-semibold border transition-colors cursor-pointer" data-count="20">20</button>
-            <input id="uuidCountInput" type="number" min="1" max="50" value="1"
-              class="w-16 min-h-[36px] px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <!-- フォーマット設定 -->
+            <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">フォーマット設定</div>
+              <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
+                <input id="uuidUpper" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+                <span class="text-sm font-medium">大文字で出力 (UPPERCASE)</span>
+              </label>
+              <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
+                <input id="uuidNoHyphen" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+                <span class="text-sm font-medium">ハイフンなし (32文字)</span>
+              </label>
+              <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
+                <input id="uuidBraces" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+                <span class="text-sm font-medium">波括弧付き <span class="font-mono text-xs text-slate-400">{...}</span></span>
+              </label>
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
-            <input id="uuidUpper" type="checkbox" class="w-4 h-4 accent-emerald-600" />
-            <span class="text-sm font-medium">大文字</span>
-          </label>
-          <label class="flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 cursor-pointer select-none">
-            <input id="uuidNoHyphen" type="checkbox" class="w-4 h-4 accent-emerald-600" />
-            <span class="text-sm font-medium">ハイフンなし</span>
-          </label>
+        <!-- 右8カラム：生成結果リスト -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex flex-wrap gap-2.5">
+            <button id="btnUuidRegen" type="button"
+              class="flex-1 min-w-[140px] min-h-[48px] px-4 rounded-2xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              <span>再生成</span>
+            </button>
+            <button id="btnUuidCopyAll" type="button"
+              class="min-h-[48px] px-5 rounded-2xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.98] transition-all cursor-pointer">
+              全件コピー
+            </button>
+          </div>
+
+          <div id="uuidListWrap" class="space-y-2 max-h-[540px] overflow-y-auto pr-0.5"></div>
         </div>
       </div>
-
-      <!-- 結果リスト -->
-      <div id="uuidListWrap" class="space-y-2"></div>
     </section>
 
     <!-- ==================== 3. IP / CIDR 計算 ==================== -->
-    <section id="view-cidr" class="app-view view-animate hidden space-y-4">
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
-        <div>
-          <label for="cidrIpInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">IPv4 / CIDR</label>
-          <input id="cidrIpInput" type="text" value="192.168.1.10/24" placeholder="192.168.1.10/24"
-            class="w-full min-h-[46px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
+    <section id="view-cidr" class="app-view view-animate hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <div>
-          <div class="flex items-center justify-between mb-0.5">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">プレフィックス</span>
-            <span id="cidrPrefixLabel" class="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400">/24</span>
-          </div>
-          <input id="cidrSlider" type="range" min="0" max="32" value="24" class="w-full" />
-        </div>
+        <!-- 左5カラム：入力・プリセット・サマリー -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div>
+              <label for="cidrIpInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">IPv4 / CIDR 一括入力</label>
+              <input id="cidrIpInput" type="text" value="192.168.1.10/24" placeholder="192.168.1.10/24"
+                class="w-full min-h-[46px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
 
-        <div id="cidrError" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400"></div>
-      </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cidrSelect" class="text-xs font-semibold text-slate-500 dark:text-slate-400">プレフィックス長</label>
+                <select id="cidrSelect"
+                  class="min-h-[36px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </select>
+              </div>
+              <input id="cidrSlider" type="range" min="0" max="32" value="24" class="w-full" />
+            </div>
 
-      <!-- 基本結果リスト（タップでコピー） -->
-      <div id="cidrMainResults" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden"></div>
+            <div id="cidrError" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400"></div>
 
-      <!-- 詳細・2進数表示（折りたたみ） -->
-      <details class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <summary class="px-4 min-h-[48px] flex items-center justify-between text-sm font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-          <span>詳細・2進数表示</span>
-          <svg class="accordion-chevron w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-          </svg>
-        </summary>
-        <div class="px-4 pb-4 pt-3 space-y-4 border-t border-slate-100 dark:border-slate-800/80">
-          <div id="cidrDetailInfo" class="space-y-2 text-sm"></div>
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span class="font-semibold">32ビット 2進数（ネットワーク）</span>
-              <div class="flex items-center gap-3">
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-indigo-500 inline-block"></span>Net</span>
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-emerald-500 inline-block"></span>Host</span>
+            <!-- 定番プリセット -->
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-2">
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">定番プリセット</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="cidr-preset px-2.5 min-h-[34px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-cidr="192.168.1.1/24">192.168.1.1/24</button>
+                <button type="button" class="cidr-preset px-2.5 min-h-[34px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-cidr="10.0.0.1/8">10.0.0.1/8</button>
+                <button type="button" class="cidr-preset px-2.5 min-h-[34px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-cidr="172.16.0.1/12">172.16.0.1/12</button>
+                <button type="button" class="cidr-preset px-2.5 min-h-[34px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-cidr="192.168.10.5/30">192.168.10.5/30</button>
+                <button type="button" class="cidr-preset px-2.5 min-h-[34px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-cidr="10.1.1.1/31">10.1.1.1/31</button>
+                <button type="button" class="cidr-preset px-2.5 min-h-[34px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-cidr="8.8.8.8/32">8.8.8.8/32</button>
               </div>
             </div>
-            <div id="cidrBinaryBox" class="grid grid-cols-2 gap-2 font-mono text-xs"></div>
           </div>
-        </div>
-      </details>
-    </section>
 
-    <!-- ==================== 4. 転送時間計算 ==================== -->
-    <section id="view-transfer" class="app-view view-animate hidden space-y-4">
-      <!-- 予想転送時間 ヒーロー結果 -->
-      <button id="btnCopyTransferResult" type="button"
-        class="w-full text-left rounded-2xl border border-indigo-500/30 bg-white dark:bg-slate-900 p-5 flex items-center justify-between gap-3 active:scale-[0.99] transition-all cursor-pointer">
-        <div>
-          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">予想転送時間（実効効率 <span id="trEffBadge">85</span>%）</div>
-          <div id="trResultTime" class="mt-1 font-mono text-3xl font-bold text-indigo-600 dark:text-indigo-400">-</div>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
-          </svg>
-        </div>
-      </button>
-
-      <!-- 2ブロックのシンプル入力 -->
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">ファイルサイズ</label>
-          <div class="flex gap-2">
-            <input id="trSizeInput" type="number" min="0" step="any" value="10"
-              class="flex-1 min-w-0 min-h-[46px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <select id="trSizeUnit"
-              class="w-24 min-h-[46px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="MB">MB</option>
-              <option value="GB" selected>GB</option>
-              <option value="TB">TB</option>
-              <option value="MiB">MiB</option>
-              <option value="GiB">GiB</option>
-              <option value="TiB">TiB</option>
-              <option value="KB">KB</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">回線速度</label>
-          <div class="flex gap-2">
-            <input id="trSpeedInput" type="number" min="0" step="any" value="1"
-              class="flex-1 min-w-0 min-h-[46px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <select id="trSpeedUnit"
-              class="w-24 min-h-[46px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="Mbps">Mbps</option>
-              <option value="Gbps" selected>Gbps</option>
-              <option value="MB/s">MB/s</option>
-              <option value="GB/s">GB/s</option>
-              <option value="Kbps">Kbps</option>
-              <option value="KB/s">KB/s</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- 詳細設定・単位換算（折りたたみ） -->
-      <details class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <summary class="px-4 min-h-[48px] flex items-center justify-between text-sm font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-          <span>詳細設定・単位換算</span>
-          <svg class="accordion-chevron w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-          </svg>
-        </summary>
-        <div class="px-4 pb-4 pt-3 space-y-4 border-t border-slate-100 dark:border-slate-800/80">
-          <div>
-            <div class="flex items-center justify-between text-xs mb-1">
-              <span class="font-semibold text-slate-500 dark:text-slate-400">実効効率（オーバーヘッド考慮）</span>
-              <span id="trEffLabel" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">85%</span>
+          <!-- サマリーカード -->
+          <div id="cidrSummaryCard" class="rounded-2xl border border-indigo-500/30 bg-white dark:bg-slate-900 p-5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">正規化 CIDR</span>
+              <span id="cidrTypeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">-</span>
             </div>
-            <input id="trEffSlider" type="range" min="50" max="100" value="85" class="w-full" />
-            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">理論値 (100%): <span id="trTheoTime" class="font-mono font-semibold text-slate-700 dark:text-slate-300">-</span></div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">速度換算</div>
-            <div id="trSpeedConv" class="grid grid-cols-2 gap-2 font-mono text-xs"></div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">サイズ換算 (10進 SI / 2進 IEC)</div>
-            <div id="trSizeConv" class="grid grid-cols-2 gap-2 font-mono text-xs"></div>
+            <button id="btnCopyNormCidr" type="button" class="w-full text-left font-mono text-2xl font-bold text-indigo-600 dark:text-indigo-400 hover:opacity-80 transition-opacity tabular-nums cursor-pointer">-</button>
+            <div class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">利用可能ホスト数: <strong id="cidrSummaryHosts" class="font-mono text-slate-900 dark:text-slate-100">-</strong></div>
           </div>
         </div>
-      </details>
+
+        <!-- 右7カラム：計算結果グリッド＆32ビット2進数ビジュアライザ -->
+        <div class="lg:col-span-7 space-y-4">
+          <div id="cidrResultsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <!-- 32ビット2進数ビジュアライザ（PC初期展開・スマホ初期格納） -->
+          <details class="responsive-accordion rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <summary class="px-5 min-h-[50px] flex items-center justify-between text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+              <div class="flex items-center gap-3">
+                <span>32ビット 2進数ビジュアライザ</span>
+                <span class="hidden sm:inline-flex items-center gap-2 text-xs font-normal text-slate-500">
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-indigo-500 inline-block"></span>ネットワーク部</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span>ホスト部</span>
+                </span>
+              </div>
+              <svg class="accordion-chevron w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+              </svg>
+            </summary>
+            <div id="cidrBinaryRows" class="px-5 pb-5 pt-3 space-y-3 border-t border-slate-100 dark:border-slate-800/80"></div>
+          </details>
+        </div>
+      </div>
     </section>
 
-    <!-- ==================== 5. テキスト / ハッシュ ==================== -->
-    <section id="view-text" class="app-view view-animate hidden space-y-4">
-      <!-- 入力エリア -->
-      <div class="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <textarea id="txtInput" rows="5" placeholder="テキストやJSONを入力..."
-          class="w-full p-4 pb-8 bg-transparent font-mono text-base leading-relaxed focus:outline-none resize-y"></textarea>
-        <div class="absolute bottom-2 right-3 flex items-center gap-2 font-mono text-[11px] text-slate-400 pointer-events-none">
-          <span id="txtStatChars">0 文字</span>
-          <span>/</span>
-          <span id="txtStatBytes">0 B</span>
+    <!-- ==================== 4. 転送時間・単位変換 ==================== -->
+    <section id="view-transfer" class="app-view view-animate hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 左5カラム：ファイルサイズ・回線速度・実効効率入力 -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+            <!-- ファイルサイズ -->
+            <div class="space-y-2">
+              <label for="trSizeInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">ファイルサイズ</label>
+              <div class="flex gap-2">
+                <input id="trSizeInput" type="number" min="0" step="any" value="10"
+                  class="flex-1 min-w-0 min-h-[46px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <select id="trSizeUnit"
+                  class="w-24 min-h-[46px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="B">B</option>
+                  <option value="KB">KB</option>
+                  <option value="MB">MB</option>
+                  <option value="GB" selected>GB</option>
+                  <option value="TB">TB</option>
+                  <option value="KiB">KiB</option>
+                  <option value="MiB">MiB</option>
+                  <option value="GiB">GiB</option>
+                  <option value="TiB">TiB</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="tr-size-preset px-2.5 min-h-[32px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-val="100" data-unit="MB">100 MB</button>
+                <button type="button" class="tr-size-preset px-2.5 min-h-[32px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-val="1" data-unit="GB">1 GB</button>
+                <button type="button" class="tr-size-preset px-2.5 min-h-[32px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-val="10" data-unit="GB">10 GB</button>
+                <button type="button" class="tr-size-preset px-2.5 min-h-[32px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-val="50" data-unit="GB">50 GB</button>
+                <button type="button" class="tr-size-preset px-2.5 min-h-[32px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-val="1" data-unit="TB">1 TB</button>
+              </div>
+            </div>
+
+            <!-- 回線速度 -->
+            <div class="space-y-2">
+              <label for="trSpeedInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">回線速度</label>
+              <div class="flex gap-2">
+                <input id="trSpeedInput" type="number" min="0" step="any" value="1"
+                  class="flex-1 min-w-0 min-h-[46px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <select id="trSpeedUnit"
+                  class="w-24 min-h-[46px] px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Kbps">Kbps</option>
+                  <option value="Mbps">Mbps</option>
+                  <option value="Gbps" selected>Gbps</option>
+                  <option value="KB/s">KB/s</option>
+                  <option value="MB/s">MB/s</option>
+                  <option value="GB/s">GB/s</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="tr-speed-preset px-2.5 min-h-[32px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-val="10" data-unit="Mbps">10 Mbps</button>
+                <button type="button" class="tr-speed-preset px-2.5 min-h-[32px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-val="100" data-unit="Mbps">100 Mbps</button>
+                <button type="button" class="tr-speed-preset px-2.5 min-h-[32px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-val="1" data-unit="Gbps">1 Gbps</button>
+                <button type="button" class="tr-speed-preset px-2.5 min-h-[32px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-val="2.5" data-unit="Gbps">2.5 Gbps</button>
+                <button type="button" class="tr-speed-preset px-2.5 min-h-[32px] rounded-lg font-mono text-xs bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer" data-val="10" data-unit="Gbps">10 Gbps</button>
+              </div>
+            </div>
+
+            <!-- 実効効率 -->
+            <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-500 dark:text-slate-400">実効効率（オーバーヘッド考慮）</span>
+                <span id="trEffLabel" class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">85%</span>
+              </div>
+              <input id="trEffSlider" type="range" min="10" max="100" value="85" class="w-full" />
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="tr-eff-chip px-2.5 min-h-[32px] rounded-lg text-xs font-semibold border cursor-pointer" data-eff="100">100% 理論値</button>
+                <button type="button" class="tr-eff-chip px-2.5 min-h-[32px] rounded-lg text-xs font-semibold border cursor-pointer" data-eff="85">85% TCP目安</button>
+                <button type="button" class="tr-eff-chip px-2.5 min-h-[32px] rounded-lg text-xs font-semibold border cursor-pointer" data-eff="70">70% VPN等</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右7カラム：予想転送時間ヒーローカード＆換算テーブル -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- ヒーローカード -->
+          <div class="rounded-2xl border border-indigo-500/30 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">予想転送時間（実効効率 <span id="trEffBadge" class="tabular-nums">85</span>%）</div>
+                <div id="trResultTime" class="mt-1 font-mono text-3xl sm:text-4xl font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">-</div>
+                <div id="trResultSec" class="mt-1 font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">-</div>
+              </div>
+              <button id="btnCopyTransferResult" type="button"
+                class="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 flex items-center justify-center shrink-0 cursor-pointer"
+                title="予想転送時間をコピー">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400">理論最短時間 (100%)</div>
+                <div id="trTheoTime" class="mt-0.5 font-mono text-base font-bold tabular-nums">-</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400">実効速度</div>
+                <div id="trEffSpeed" class="mt-0.5 font-mono text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">-</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 速度・サイズ換算テーブル（PC初期展開・スマホ初期格納） -->
+          <details class="responsive-accordion rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <summary class="px-5 min-h-[50px] flex items-center justify-between text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+              <span>速度換算 &amp; ファイルサイズ比較 (SI / IEC)</span>
+              <svg class="accordion-chevron w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+              </svg>
+            </summary>
+            <div class="px-5 pb-5 pt-3 space-y-5 border-t border-slate-100 dark:border-slate-800/80">
+              <div class="space-y-2">
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">回線速度の単位換算（タップでコピー）</div>
+                <div id="trSpeedConv" class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs tabular-nums"></div>
+              </div>
+              <div class="space-y-2">
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">ファイルサイズの10進(SI) / 2進(IEC) 比較（タップでコピー）</div>
+                <div id="trSizeConv" class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs tabular-nums"></div>
+                <div id="trTotalBitsBytes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs tabular-nums pt-1"></div>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
+    </section>
 
-      <!-- モード切替（4つのスッキリしたボタン） -->
-      <div class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
-        <button type="button" data-txt-mode="hash" class="txt-mode-btn min-h-[40px] rounded-xl text-xs font-bold transition-all cursor-pointer">SHA</button>
-        <button type="button" data-txt-mode="json" class="txt-mode-btn min-h-[40px] rounded-xl text-xs font-bold transition-all cursor-pointer">JSON</button>
-        <button type="button" data-txt-mode="base64" class="txt-mode-btn min-h-[40px] rounded-xl text-xs font-bold transition-all cursor-pointer">Base64</button>
-        <button type="button" data-txt-mode="url" class="txt-mode-btn min-h-[40px] rounded-xl text-xs font-bold transition-all cursor-pointer">URL</button>
+    <!-- ==================== 5. テキスト / JSON / ハッシュ ==================== -->
+    <section id="view-text" class="app-view view-animate hidden space-y-4">
+      <!-- 上部：アクションバー＆リアルタイム統計 -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-txt-act="json2" class="px-3 min-h-[38px] rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">JSON整形 (2)</button>
+            <button type="button" data-txt-act="json4" class="px-3 min-h-[38px] rounded-xl text-xs font-semibold bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25 cursor-pointer">JSON整形 (4)</button>
+            <button type="button" data-txt-act="jsonMin" class="px-3 min-h-[38px] rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">JSON圧縮</button>
+            <button type="button" data-txt-act="jsonSort" class="px-3 min-h-[38px] rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">JSONキーソート</button>
+            <button type="button" data-txt-act="b64Enc" class="px-3 min-h-[38px] rounded-xl text-xs font-semibold bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/25 cursor-pointer">Base64 Enc</button>
+            <button type="button" data-txt-act="b64Dec" class="px-3 min-h-[38px] rounded-xl text-xs font-semibold bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/25 cursor-pointer">Base64 Dec</button>
+            <button type="button" data-txt-act="urlEnc" class="px-3 min-h-[38px] rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">URL Enc</button>
+            <button type="button" data-txt-act="urlDec" class="px-3 min-h-[38px] rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">URL Dec</button>
+            <button type="button" data-txt-act="htmlEsc" class="px-3 min-h-[38px] rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">HTML Esc</button>
+            <button type="button" data-txt-act="htmlUnesc" class="px-3 min-h-[38px] rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">HTML Unesc</button>
+          </div>
+          <div class="flex items-center gap-3 font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+            <span id="txtStatChars">0 文字</span>
+            <span id="txtStatLines">0 行</span>
+            <span id="txtStatBytes">0 B</span>
+          </div>
+        </div>
+        <div id="txtError" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400"></div>
       </div>
 
-      <!-- モード1: SHAハッシュ -->
-      <div id="txtPanel-hash" class="txt-panel space-y-2">
-        <button type="button" data-hash-copy="sha256" class="w-full text-left p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 active:scale-[0.99] transition-all cursor-pointer">
-          <div class="flex items-center justify-between mb-1">
-            <span class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">SHA-256</span>
-            <span class="text-[11px] text-slate-400">タップでコピー</span>
+      <!-- 下部：2カラム（左：入力／右：出力＆リアルタイムハッシュ） -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 左6カラム：入力テキストエリア -->
+        <div class="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">入力テキスト</span>
+            <button id="btnTxtClear" type="button" class="px-2.5 min-h-[32px] rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer">クリア</button>
           </div>
-          <div id="outSha256" class="font-mono text-xs break-all text-slate-700 dark:text-slate-300">-</div>
-        </button>
+          <textarea id="txtInput" rows="12" placeholder='{"hello": "world", "items": [1, 2, 3]}'
+            class="w-full p-4 bg-transparent font-mono text-base leading-relaxed focus:outline-none resize-y"></textarea>
+        </div>
 
-        <button type="button" data-hash-copy="sha512" class="w-full text-left p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 active:scale-[0.99] transition-all cursor-pointer">
-          <div class="flex items-center justify-between mb-1">
-            <span class="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">SHA-512</span>
-            <span class="text-[11px] text-slate-400">タップでコピー</span>
+        <!-- 右6カラム：出力＆ハッシュ -->
+        <div class="lg:col-span-6 space-y-4">
+          <!-- 変換結果出力 -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">変換結果</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btnTxtApplyToInput" type="button" class="px-2.5 min-h-[32px] rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">入力へ反映</button>
+                <button id="btnTxtCopyOut" type="button" class="px-3 min-h-[32px] rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">コピー</button>
+              </div>
+            </div>
+            <textarea id="txtOutput" rows="7" readonly placeholder="変換結果がここに表示されます"
+              class="w-full p-4 bg-transparent font-mono text-sm leading-relaxed focus:outline-none resize-y"></textarea>
           </div>
-          <div id="outSha512" class="font-mono text-xs break-all text-slate-700 dark:text-slate-300">-</div>
-        </button>
 
-        <button type="button" data-hash-copy="sha1" class="w-full text-left p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 active:scale-[0.99] transition-all cursor-pointer">
-          <div class="flex items-center justify-between mb-1">
-            <span class="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">SHA-1</span>
-            <span class="text-[11px] text-slate-400">タップでコピー</span>
-          </div>
-          <div id="outSha1" class="font-mono text-xs break-all text-slate-700 dark:text-slate-300">-</div>
-        </button>
-      </div>
+          <!-- リアルタイムハッシュ＆照合 -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">リアルタイムハッシュ (Web Crypto API)</span>
+              <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none">
+                <input id="hashUpper" type="checkbox" class="w-3.5 h-3.5 accent-indigo-600" />
+                <span>大文字</span>
+              </label>
+            </div>
 
-      <!-- モード2〜4共通: 変換アクション＋出力エリア -->
-      <div id="txtPanel-transform" class="txt-panel hidden space-y-3">
-        <div id="txtActionBtns" class="grid grid-cols-2 gap-2"></div>
-        <div id="txtTransformError" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400"></div>
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-          <div class="px-3.5 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">変換結果</span>
-            <button id="btnCopyTxtOut" type="button" class="px-3 min-h-[32px] rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">コピー</button>
+            <div class="space-y-2">
+              <button type="button" data-hash-copy="SHA-256" class="w-full text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-indigo-500/40 transition-colors cursor-pointer">
+                <div class="flex justify-between text-[11px] mb-0.5"><span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">SHA-256</span><span class="text-slate-400">クリックでコピー</span></div>
+                <div id="hash-SHA-256" class="font-mono text-xs break-all text-slate-700 dark:text-slate-300">-</div>
+              </button>
+              <button type="button" data-hash-copy="SHA-384" class="w-full text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-indigo-500/40 transition-colors cursor-pointer">
+                <div class="flex justify-between text-[11px] mb-0.5"><span class="font-mono font-bold text-sky-600 dark:text-sky-400">SHA-384</span><span class="text-slate-400">クリックでコピー</span></div>
+                <div id="hash-SHA-384" class="font-mono text-xs break-all text-slate-700 dark:text-slate-300">-</div>
+              </button>
+              <button type="button" data-hash-copy="SHA-512" class="w-full text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-indigo-500/40 transition-colors cursor-pointer">
+                <div class="flex justify-between text-[11px] mb-0.5"><span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">SHA-512</span><span class="text-slate-400">クリックでコピー</span></div>
+                <div id="hash-SHA-512" class="font-mono text-xs break-all text-slate-700 dark:text-slate-300">-</div>
+              </button>
+              <button type="button" data-hash-copy="SHA-1" class="w-full text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-indigo-500/40 transition-colors cursor-pointer">
+                <div class="flex justify-between text-[11px] mb-0.5"><span class="font-mono font-bold text-amber-600 dark:text-amber-400">SHA-1</span><span class="text-slate-400">クリックでコピー</span></div>
+                <div id="hash-SHA-1" class="font-mono text-xs break-all text-slate-700 dark:text-slate-300">-</div>
+              </button>
+            </div>
+
+            <!-- ハッシュ照合 -->
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="hashVerifyInput" class="text-xs font-semibold text-slate-500 dark:text-slate-400">ハッシュ照合</label>
+                <span id="hashVerifyBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+              </div>
+              <input id="hashVerifyInput" type="text" placeholder="期待するハッシュ値を貼り付けて照合..."
+                class="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-base focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
           </div>
-          <textarea id="txtOutput" rows="6" readonly placeholder="ここに結果が表示されます"
-            class="w-full p-3.5 bg-transparent font-mono text-sm leading-relaxed focus:outline-none resize-y"></textarea>
         </div>
       </div>
     </section>
@@ -588,7 +761,7 @@
 
   <!-- トースト通知（スマホ：下部中央 / PC：右下） -->
   <div id="toast" role="status" aria-live="polite"
-    class="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-indigo-600 text-white text-xs sm:text-sm font-semibold shadow-xl border border-slate-700/70 dark:border-indigo-400/40 max-w-[calc(100vw-2rem)] whitespace-nowrap">
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-indigo-600 text-white text-xs sm:text-sm font-semibold shadow-xl border border-slate-700/70 dark:border-indigo-400/40 max-w-[calc(100vw-2rem)] whitespace-nowrap">
     <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
     </svg>
@@ -614,7 +787,7 @@
         document.getElementById('toastMsg').textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
       }
 
       // クリップボードコピー（iFrame対応 + Clipboard APIフォールバック）
@@ -654,74 +827,116 @@
         const isDark = mode === 'dark';
         htmlEl.classList.toggle('dark', isDark);
         themeToggle.innerHTML = isDark ? ICON_SUN : ICON_MOON;
-        try { localStorage.setItem('pocket_toolbox_theme_v3', mode); } catch (_) {}
+        try { localStorage.setItem('pocket_toolbox_theme_v4', mode); } catch (_) {}
       }
 
       let savedTheme = 'dark';
-      try { savedTheme = localStorage.getItem('pocket_toolbox_theme_v3') || 'dark'; } catch (_) {}
+      try { savedTheme = localStorage.getItem('pocket_toolbox_theme_v4') || 'dark'; } catch (_) {}
       applyTheme(savedTheme);
       themeToggle.addEventListener('click', () => {
         applyTheme(htmlEl.classList.contains('dark') ? 'light' : 'dark');
       });
 
       // ==========================================
-      // 画面ナビゲーション（ホーム ⇔ 各ツール）
+      // レスポンシブ・アコーディオン初期化（PC: 初期展開 / スマホ: 初期格納）
+      // ==========================================
+      function initResponsiveAccordions() {
+        const isDesktop = window.innerWidth >= 1024;
+        document.querySelectorAll('details.responsive-accordion').forEach(d => {
+          if (isDesktop) d.setAttribute('open', '');
+          else d.removeAttribute('open');
+        });
+      }
+      initResponsiveAccordions();
+
+      // ==========================================
+      // 画面ナビゲーション（ハッシュ / history 連携）
       // ==========================================
       const VIEW_TITLES = {
         password: 'パスワード生成',
-        uuid: 'UUID 生成',
+        uuid: 'UUID v4 生成',
         cidr: 'IP / CIDR 計算',
-        transfer: '転送時間計算',
-        text: 'テキスト / ハッシュ'
+        transfer: '転送時間・単位変換',
+        text: 'テキスト / JSON / ハッシュ'
       };
       const btnBackHome = document.getElementById('btnBackHome');
       const homeBrand = document.getElementById('homeBrand');
+      const toolHeaderSep = document.getElementById('toolHeaderSep');
       const toolTitle = document.getElementById('toolTitle');
       const allViews = document.querySelectorAll('.app-view');
 
-      function navigateTo(viewName) {
-        const isHome = viewName === 'home';
+      function renderView(viewName) {
+        const target = VIEW_TITLES[viewName] ? viewName : 'home';
+        const isHome = target === 'home';
+
         btnBackHome.classList.toggle('hidden', isHome);
         btnBackHome.classList.toggle('inline-flex', !isHome);
         homeBrand.classList.toggle('hidden', !isHome);
+        toolHeaderSep.classList.toggle('hidden', isHome);
         toolTitle.classList.toggle('hidden', isHome);
-        if (!isHome) toolTitle.textContent = VIEW_TITLES[viewName] || '';
+        if (!isHome) toolTitle.textContent = VIEW_TITLES[target];
 
-        allViews.forEach(v => {
-          v.classList.toggle('hidden', v.id !== `view-${viewName}`);
-        });
+        allViews.forEach(v => v.classList.toggle('hidden', v.id !== `view-${target}`));
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
+      function navigateTo(viewName, push = true) {
+        const target = VIEW_TITLES[viewName] ? viewName : 'home';
+        renderView(target);
+        if (push) {
+          const nextHash = target === 'home' ? '#' : `#${target}`;
+          try {
+            history.pushState({ view: target }, '', nextHash);
+          } catch (_) {
+            window.location.hash = nextHash;
+          }
+        }
+      }
+
       document.querySelectorAll('[data-open-view]').forEach(btn => {
-        btn.addEventListener('click', () => navigateTo(btn.dataset.openView));
+        btn.addEventListener('click', () => navigateTo(btn.dataset.openView, true));
       });
-      btnBackHome.addEventListener('click', () => navigateTo('home'));
+      btnBackHome.addEventListener('click', () => navigateTo('home', true));
+
+      window.addEventListener('popstate', () => {
+        const hash = window.location.hash.replace(/^#/, '');
+        renderView(hash || 'home');
+      });
+      window.addEventListener('hashchange', () => {
+        const hash = window.location.hash.replace(/^#/, '');
+        renderView(hash || 'home');
+      });
+
+      // 初期表示
+      const initialHash = window.location.hash.replace(/^#/, '');
+      renderView(initialHash || 'home');
 
       // ==========================================
-      // 1. パスワード生成（ステルス・複数・記号個別選択）
+      // 1. パスワード生成
       // ==========================================
       const ALL_SYMBOLS = [
         '!', '@', '#', '$', '%', '^', '&', '*', '(', ')',
         '-', '_', '=', '+', '[', ']', '{', '}', ';', ':',
-        ',', '.', '?', '/', '~', '|', '<', '>'
+        ',', '.', '<', '>', '/', '?', '~', '|'
       ];
       const SAFE_SYMBOLS = new Set(['-', '_', '.', '!', '@', '#', '$', '%', '^', '&', '*']);
       const CLASSIC_SYMBOLS = new Set(['!', '@', '#', '$', '%', '&', '*', '-', '_', '+', '=']);
-      const AMBIGUOUS_SET = new Set(['I', 'l', '1', 'O', '0']);
+      const AMBIGUOUS_SET = new Set(['0', 'O', 'o', '1', 'l', 'I', '|']);
 
       let selectedSymbols = new Set(ALL_SYMBOLS);
-      let pwList = [];      // 生パスワード（JS変数内のみ保持）
-      let pwRevealed = [];  // 各行の表示状態
+      let pwList = [];
+      let pwRevealed = [];
 
       const pwLenSlider = document.getElementById('pwLenSlider');
-      const pwLenVal = document.getElementById('pwLenVal');
+      const pwLenInput = document.getElementById('pwLenInput');
+      const pwCountSlider = document.getElementById('pwCountSlider');
       const pwCountInput = document.getElementById('pwCountInput');
       const pwUpper = document.getElementById('pwUpper');
       const pwLower = document.getElementById('pwLower');
       const pwDigits = document.getElementById('pwDigits');
       const pwSymbols = document.getElementById('pwSymbols');
       const pwExcludeAmb = document.getElementById('pwExcludeAmb');
+      const pwRequireEach = document.getElementById('pwRequireEach');
       const symPanel = document.getElementById('symPanel');
       const symGrid = document.getElementById('symGrid');
       const symCountBadge = document.getElementById('symCountBadge');
@@ -730,6 +945,9 @@
       const pwStrengthBar = document.getElementById('pwStrengthBar');
       const pwEntropyLabel = document.getElementById('pwEntropyLabel');
       const pwStrengthText = document.getElementById('pwStrengthText');
+      const pwMetricLen = document.getElementById('pwMetricLen');
+      const btnPwCopyMain = document.getElementById('btnPwCopyMain');
+      const btnPwToggleAll = document.getElementById('btnPwToggleAll');
 
       function secureRandInt(max) {
         const arr = new Uint32Array(1);
@@ -761,8 +979,8 @@
           btn.type = 'button';
           btn.textContent = sym;
           btn.className = on
-            ? 'min-h-[40px] rounded-xl font-mono text-sm font-bold border border-indigo-500 bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 cursor-pointer'
-            : 'min-h-[40px] rounded-xl font-mono text-sm border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-400 cursor-pointer';
+            ? 'min-h-[38px] rounded-xl font-mono text-sm font-bold border border-indigo-500 bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 cursor-pointer'
+            : 'min-h-[38px] rounded-xl font-mono text-sm border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-400 cursor-pointer';
           btn.addEventListener('click', () => {
             if (selectedSymbols.has(sym)) selectedSymbols.delete(sym);
             else selectedSymbols.add(sym);
@@ -774,12 +992,18 @@
         symCountBadge.textContent = `${active} / ${ALL_SYMBOLS.length}`;
       }
 
-      function updatePwCountChips(cnt) {
+      function updatePwChips(len, cnt) {
+        document.querySelectorAll('.pw-len-chip').forEach(b => {
+          const on = Number(b.dataset.len) === len;
+          b.className = on
+            ? 'pw-len-chip px-2.5 min-h-[32px] rounded-lg text-xs font-mono font-bold border border-indigo-500 bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 cursor-pointer tabular-nums'
+            : 'pw-len-chip px-2.5 min-h-[32px] rounded-lg text-xs font-mono font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-500 cursor-pointer tabular-nums';
+        });
         document.querySelectorAll('.pw-cnt-chip').forEach(b => {
           const on = Number(b.dataset.count) === cnt;
           b.className = on
-            ? 'pw-cnt-chip min-w-[40px] min-h-[36px] rounded-xl text-xs font-mono font-bold border border-indigo-500 bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 cursor-pointer'
-            : 'pw-cnt-chip min-w-[40px] min-h-[36px] rounded-xl text-xs font-mono font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-500 cursor-pointer';
+            ? 'pw-cnt-chip px-2.5 min-h-[32px] rounded-lg text-xs font-mono font-bold border border-indigo-500 bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 cursor-pointer tabular-nums'
+            : 'pw-cnt-chip px-2.5 min-h-[32px] rounded-lg text-xs font-mono font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-500 cursor-pointer tabular-nums';
         });
       }
 
@@ -787,109 +1011,80 @@
         pwOutputWrap.innerHTML = '';
         if (!pwList.length) return;
 
-        // 1個生成時：スッキリした1行カード
+        const allRev = pwRevealed.every(Boolean);
+        btnPwCopyMain.textContent = pwList.length > 1 ? `全件コピー (${pwList.length})` : 'コピー';
+        btnPwToggleAll.textContent = allRev ? (pwList.length > 1 ? 'すべて隠す' : '隠す') : (pwList.length > 1 ? 'すべて表示' : '一時表示');
+
+        // 1個生成時：ヒーローカード
         if (pwList.length === 1) {
           const rev = pwRevealed[0];
           const pw = pwList[0];
-          const text = rev ? pw : '•'.repeat(Math.min(pw.length, 20));
-
           const card = document.createElement('div');
-          card.className = 'rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 flex items-center justify-between gap-2';
+          card.className = 'rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex items-center justify-between gap-3';
 
           const val = document.createElement('div');
           val.className = rev
-            ? 'flex-1 min-w-0 font-mono text-base font-bold break-all text-slate-900 dark:text-slate-100'
-            : 'flex-1 min-w-0 font-mono text-base font-bold tracking-[0.2em] text-indigo-600 dark:text-indigo-400 select-none truncate';
-          val.textContent = text;
+            ? 'flex-1 min-w-0 font-mono text-lg sm:text-xl font-bold break-all text-slate-900 dark:text-slate-100'
+            : 'flex-1 min-w-0 font-mono text-lg sm:text-xl font-bold tracking-[0.22em] text-indigo-600 dark:text-indigo-400 select-none truncate';
+          val.textContent = rev ? pw : '•'.repeat(Math.min(pw.length, 24));
 
-          const actions = document.createElement('div');
-          actions.className = 'flex items-center gap-1 shrink-0';
+          const acts = document.createElement('div');
+          acts.className = 'flex items-center gap-1.5 shrink-0';
 
-          const btnEye = document.createElement('button');
-          btnEye.type = 'button';
-          btnEye.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer';
-          btnEye.title = rev ? '隠す' : '表示';
-          btnEye.innerHTML = rev ? ICON_EYE_OFF : ICON_EYE;
-          btnEye.addEventListener('click', () => {
-            pwRevealed[0] = !pwRevealed[0];
-            renderPwOutput();
-          });
+          const bEye = document.createElement('button');
+          bEye.type = 'button';
+          bEye.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer';
+          bEye.title = rev ? '隠す' : '一時表示';
+          bEye.innerHTML = rev ? ICON_EYE_OFF : ICON_EYE;
+          bEye.addEventListener('click', () => { pwRevealed[0] = !pwRevealed[0]; renderPwOutput(); });
 
-          const btnCp = document.createElement('button');
-          btnCp.type = 'button';
-          btnCp.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 cursor-pointer';
-          btnCp.title = 'コピー';
-          btnCp.innerHTML = ICON_COPY;
-          btnCp.addEventListener('click', () => {
-            copyText(pwList[0], pwRevealed[0] ? 'コピーしました' : '表示せずにコピーしました');
-          });
+          const bCp = document.createElement('button');
+          bCp.type = 'button';
+          bCp.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 cursor-pointer';
+          bCp.title = 'コピー';
+          bCp.innerHTML = ICON_COPY;
+          bCp.addEventListener('click', () => copyText(pwList[0], pwRevealed[0] ? 'コピーしました' : '表示せずにコピーしました'));
 
-          actions.appendChild(btnEye);
-          actions.appendChild(btnCp);
+          acts.appendChild(bEye);
+          acts.appendChild(bCp);
           card.appendChild(val);
-          card.appendChild(actions);
+          card.appendChild(acts);
           pwOutputWrap.appendChild(card);
           return;
         }
 
-        // 複数生成時：操作バー＋コンパクトリスト
-        const allRev = pwRevealed.every(Boolean);
-        const bar = document.createElement('div');
-        bar.className = 'flex items-center justify-between gap-2 px-1';
-
-        const btnAllEye = document.createElement('button');
-        btnAllEye.type = 'button';
-        btnAllEye.className = 'min-h-[36px] px-3 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-1.5 cursor-pointer';
-        btnAllEye.innerHTML = `${allRev ? ICON_EYE_OFF : ICON_EYE}<span>${allRev ? 'すべて隠す' : 'すべて表示'}</span>`;
-        btnAllEye.addEventListener('click', () => {
-          const next = !allRev;
-          pwRevealed = pwRevealed.map(() => next);
-          renderPwOutput();
-        });
-
-        const btnAllCopy = document.createElement('button');
-        btnAllCopy.type = 'button';
-        btnAllCopy.className = 'min-h-[36px] px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white flex items-center gap-1.5 cursor-pointer';
-        btnAllCopy.innerHTML = `${ICON_COPY}<span>すべてコピー (${pwList.length})</span>`;
-        btnAllCopy.addEventListener('click', () => {
-          copyText(pwList.join('\n'), pwRevealed.some(Boolean) ? `${pwList.length}件コピーしました` : `${pwList.length}件を表示せずコピーしました`);
-        });
-
-        bar.appendChild(btnAllEye);
-        bar.appendChild(btnAllCopy);
-        pwOutputWrap.appendChild(bar);
-
+        // 2個以上：リスト表示
         const list = document.createElement('div');
-        list.className = 'max-h-64 overflow-y-auto space-y-1.5';
+        list.className = 'max-h-[420px] overflow-y-auto space-y-2 pr-0.5';
 
         pwList.forEach((pw, idx) => {
           const rev = pwRevealed[idx];
           const row = document.createElement('div');
-          row.className = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 flex items-center gap-2';
+          row.className = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2 flex items-center gap-2.5';
+
+          const num = document.createElement('span');
+          num.className = 'w-6 font-mono text-xs text-slate-400 tabular-nums shrink-0';
+          num.textContent = String(idx + 1).padStart(2, '0');
 
           const val = document.createElement('div');
           val.className = rev
             ? 'flex-1 min-w-0 font-mono text-sm font-semibold break-all'
-            : 'flex-1 min-w-0 font-mono text-sm font-bold tracking-[0.16em] text-indigo-600 dark:text-indigo-400 select-none truncate';
-          val.textContent = rev ? pw : '•'.repeat(Math.min(pw.length, 18));
+            : 'flex-1 min-w-0 font-mono text-sm font-bold tracking-[0.18em] text-indigo-600 dark:text-indigo-400 select-none truncate';
+          val.textContent = rev ? pw : '•'.repeat(Math.min(pw.length, 20));
 
           const bEye = document.createElement('button');
           bEye.type = 'button';
-          bEye.className = 'w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-indigo-500 cursor-pointer shrink-0';
+          bEye.className = 'w-10 h-10 rounded-lg flex items-center justify-center text-slate-400 hover:text-indigo-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0';
           bEye.innerHTML = rev ? ICON_EYE_OFF : ICON_EYE;
-          bEye.addEventListener('click', () => {
-            pwRevealed[idx] = !pwRevealed[idx];
-            renderPwOutput();
-          });
+          bEye.addEventListener('click', () => { pwRevealed[idx] = !pwRevealed[idx]; renderPwOutput(); });
 
           const bCp = document.createElement('button');
           bCp.type = 'button';
-          bCp.className = 'w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-emerald-500 cursor-pointer shrink-0';
+          bCp.className = 'w-10 h-10 rounded-lg flex items-center justify-center text-slate-400 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0';
           bCp.innerHTML = ICON_COPY;
-          bCp.addEventListener('click', () => {
-            copyText(pwList[idx], rev ? 'コピーしました' : '表示せずにコピーしました');
-          });
+          bCp.addEventListener('click', () => copyText(pwList[idx], rev ? `#${idx + 1} をコピーしました` : `#${idx + 1} を表示せずにコピーしました`));
 
+          row.appendChild(num);
           row.appendChild(val);
           row.appendChild(bEye);
           row.appendChild(bCp);
@@ -899,13 +1094,20 @@
       }
 
       function generatePasswords() {
-        const len = parseInt(pwLenSlider.value, 10) || 16;
+        let len = parseInt(pwLenInput.value, 10);
+        if (isNaN(len) || len < 4) len = 4;
+        if (len > 128) len = 128;
+        pwLenInput.value = len;
+        pwLenSlider.value = len;
+
         let cnt = parseInt(pwCountInput.value, 10);
         if (isNaN(cnt) || cnt < 1) cnt = 1;
         if (cnt > 50) cnt = 50;
         pwCountInput.value = cnt;
-        pwLenVal.textContent = len;
-        updatePwCountChips(cnt);
+        pwCountSlider.value = cnt;
+
+        pwMetricLen.textContent = len;
+        updatePwChips(len, cnt);
 
         const ex = pwExcludeAmb.checked;
         const filt = s => ex ? [...s].filter(c => !AMBIGUOUS_SET.has(c)).join('') : s;
@@ -915,7 +1117,7 @@
         if (pwLower.checked) pools.push(filt('abcdefghijklmnopqrstuvwxyz'));
         if (pwDigits.checked) pools.push(filt('0123456789'));
         if (pwSymbols.checked) {
-          const syms = ALL_SYMBOLS.filter(s => selectedSymbols.has(s)).join('');
+          const syms = ALL_SYMBOLS.filter(s => selectedSymbols.has(s) && (!ex || !AMBIGUOUS_SET.has(s))).join('');
           if (syms) pools.push(syms);
         }
 
@@ -930,6 +1132,7 @@
           pwStrengthBar.style.width = '0%';
           pwEntropyLabel.textContent = '0 bits';
           pwStrengthText.textContent = '-';
+          pwStrengthText.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold';
           renderPwOutput();
           return false;
         }
@@ -938,7 +1141,7 @@
         const next = [];
         for (let i = 0; i < cnt; i++) {
           const chars = [];
-          if (len >= validPools.length) {
+          if (pwRequireEach.checked && len >= validPools.length) {
             validPools.forEach(p => chars.push(p[secureRandInt(p.length)]));
           }
           while (chars.length < len) {
@@ -949,30 +1152,36 @@
         }
 
         pwList = next;
-        pwRevealed = new Array(cnt).fill(false); // 常にステルス状態で生成
+        pwRevealed = new Array(cnt).fill(false);
 
         const entropy = len * Math.log2(charset.length);
-        pwEntropyLabel.textContent = `${entropy.toFixed(0)} bits`;
-        if (entropy < 45) {
+        pwEntropyLabel.textContent = `${entropy.toFixed(1)} bits`;
+
+        if (entropy < 40) {
           pwStrengthBar.className = 'h-full rounded-full transition-all duration-300 bg-rose-500';
-          pwStrengthBar.style.width = '25%';
+          pwStrengthBar.style.width = '20%';
           pwStrengthText.textContent = '弱';
-          pwStrengthText.className = 'text-xs font-bold text-rose-500 shrink-0';
-        } else if (entropy < 65) {
+          pwStrengthText.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-500';
+        } else if (entropy < 60) {
           pwStrengthBar.className = 'h-full rounded-full transition-all duration-300 bg-amber-500';
-          pwStrengthBar.style.width = '55%';
-          pwStrengthText.textContent = '中';
-          pwStrengthText.className = 'text-xs font-bold text-amber-500 shrink-0';
-        } else if (entropy < 95) {
+          pwStrengthBar.style.width = '40%';
+          pwStrengthText.textContent = '普通';
+          pwStrengthText.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-500';
+        } else if (entropy < 80) {
+          pwStrengthBar.className = 'h-full rounded-full transition-all duration-300 bg-sky-500';
+          pwStrengthBar.style.width = '65%';
+          pwStrengthText.textContent = '強い';
+          pwStrengthText.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/15 text-sky-500';
+        } else if (entropy < 110) {
           pwStrengthBar.className = 'h-full rounded-full transition-all duration-300 bg-indigo-500';
-          pwStrengthBar.style.width = '80%';
-          pwStrengthText.textContent = '強';
-          pwStrengthText.className = 'text-xs font-bold text-indigo-500 shrink-0';
+          pwStrengthBar.style.width = '85%';
+          pwStrengthText.textContent = '非常に強い';
+          pwStrengthText.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-500';
         } else {
           pwStrengthBar.className = 'h-full rounded-full transition-all duration-300 bg-emerald-500';
           pwStrengthBar.style.width = '100%';
           pwStrengthText.textContent = '最強';
-          pwStrengthText.className = 'text-xs font-bold text-emerald-500 shrink-0';
+          pwStrengthText.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500';
         }
 
         renderPwOutput();
@@ -981,23 +1190,32 @@
 
       document.getElementById('btnPwStealthCopy').addEventListener('click', () => {
         if (generatePasswords()) {
-          copyText(pwList.join('\n'), `表示せずにコピーしました (${pwList.length}件)`);
+          copyText(pwList.join('\n'), `表示せずに生成＆コピーしました (${pwList.length}件)`);
         }
       });
       document.getElementById('btnPwGen').addEventListener('click', generatePasswords);
-      [pwLenSlider, pwCountInput, pwUpper, pwLower, pwDigits, pwExcludeAmb].forEach(el => {
-        el.addEventListener('input', generatePasswords);
+      btnPwCopyMain.addEventListener('click', () => {
+        if (!pwList.length) return;
+        const anyRev = pwRevealed.some(Boolean);
+        copyText(pwList.join('\n'), anyRev ? `${pwList.length}件コピーしました` : `${pwList.length}件を表示せずにコピーしました`);
       });
-      pwSymbols.addEventListener('change', () => {
-        renderSymbolGrid();
-        generatePasswords();
+      btnPwToggleAll.addEventListener('click', () => {
+        if (!pwList.length) return;
+        const next = !pwRevealed.every(Boolean);
+        pwRevealed = pwRevealed.map(() => next);
+        renderPwOutput();
       });
-      document.querySelectorAll('.pw-cnt-chip').forEach(b => {
-        b.addEventListener('click', () => {
-          pwCountInput.value = b.dataset.count;
-          generatePasswords();
-        });
-      });
+
+      pwLenSlider.addEventListener('input', () => { pwLenInput.value = pwLenSlider.value; generatePasswords(); });
+      pwLenInput.addEventListener('input', generatePasswords);
+      pwCountSlider.addEventListener('input', () => { pwCountInput.value = pwCountSlider.value; generatePasswords(); });
+      pwCountInput.addEventListener('input', generatePasswords);
+      [pwUpper, pwLower, pwDigits, pwExcludeAmb, pwRequireEach].forEach(el => el.addEventListener('change', generatePasswords));
+      pwSymbols.addEventListener('change', () => { renderSymbolGrid(); generatePasswords(); });
+
+      document.querySelectorAll('.pw-len-chip').forEach(b => b.addEventListener('click', () => { pwLenInput.value = b.dataset.len; generatePasswords(); }));
+      document.querySelectorAll('.pw-cnt-chip').forEach(b => b.addEventListener('click', () => { pwCountInput.value = b.dataset.count; generatePasswords(); }));
+
       document.getElementById('btnSymAll').addEventListener('click', () => { selectedSymbols = new Set(ALL_SYMBOLS); renderSymbolGrid(); generatePasswords(); });
       document.getElementById('btnSymSafe').addEventListener('click', () => { selectedSymbols = new Set(SAFE_SYMBOLS); renderSymbolGrid(); generatePasswords(); });
       document.getElementById('btnSymClassic').addEventListener('click', () => { selectedSymbols = new Set(CLASSIC_SYMBOLS); renderSymbolGrid(); generatePasswords(); });
@@ -1007,11 +1225,13 @@
       generatePasswords();
 
       // ==========================================
-      // 2. UUID 生成
+      // 2. UUID v4 生成
       // ==========================================
+      const uuidCountSlider = document.getElementById('uuidCountSlider');
       const uuidCountInput = document.getElementById('uuidCountInput');
       const uuidUpper = document.getElementById('uuidUpper');
       const uuidNoHyphen = document.getElementById('uuidNoHyphen');
+      const uuidBraces = document.getElementById('uuidBraces');
       const uuidListWrap = document.getElementById('uuidListWrap');
       let uuidList = [];
 
@@ -1029,77 +1249,71 @@
         }
         if (uuidNoHyphen.checked) u = u.replace(/-/g, '');
         if (uuidUpper.checked) u = u.toUpperCase();
+        if (uuidBraces.checked) u = `{${u}}`;
         return u;
       }
 
-      function updateUuidCountChips(cnt) {
-        document.querySelectorAll('.uuid-cnt-chip').forEach(b => {
-          const on = Number(b.dataset.count) === cnt;
-          b.className = on
-            ? 'uuid-cnt-chip min-w-[40px] min-h-[36px] rounded-xl text-xs font-mono font-bold border border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 cursor-pointer'
-            : 'uuid-cnt-chip min-w-[40px] min-h-[36px] rounded-xl text-xs font-mono font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-500 cursor-pointer';
-        });
-      }
-
-      function renderUUIDs(andCopy = false) {
+      function renderUUIDs() {
         let cnt = parseInt(uuidCountInput.value, 10);
         if (isNaN(cnt) || cnt < 1) cnt = 1;
         if (cnt > 50) cnt = 50;
         uuidCountInput.value = cnt;
-        updateUuidCountChips(cnt);
+        uuidCountSlider.value = cnt;
+
+        document.querySelectorAll('.uuid-cnt-chip').forEach(b => {
+          const on = Number(b.dataset.count) === cnt;
+          b.className = on
+            ? 'uuid-cnt-chip px-3 min-h-[34px] rounded-xl text-xs font-mono font-bold border border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 cursor-pointer tabular-nums'
+            : 'uuid-cnt-chip px-3 min-h-[34px] rounded-xl text-xs font-mono font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-500 cursor-pointer tabular-nums';
+        });
 
         uuidList = Array.from({ length: cnt }, makeUUIDv4);
         uuidListWrap.innerHTML = '';
 
-        if (cnt > 1) {
-          const top = document.createElement('div');
-          top.className = 'flex justify-end';
-          const btnAll = document.createElement('button');
-          btnAll.type = 'button';
-          btnAll.className = 'min-h-[36px] px-3 rounded-xl text-xs font-bold bg-emerald-600 text-white flex items-center gap-1.5 cursor-pointer';
-          btnAll.innerHTML = `${ICON_COPY}<span>すべてコピー (${cnt})</span>`;
-          btnAll.addEventListener('click', () => copyText(uuidList.join('\n'), `${cnt}件のUUIDをコピーしました`));
-          top.appendChild(btnAll);
-          uuidListWrap.appendChild(top);
-        }
-
-        const box = document.createElement('div');
-        box.className = 'space-y-1.5 max-h-80 overflow-y-auto';
-        uuidList.forEach(u => {
+        uuidList.forEach((u, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'w-full text-left px-3.5 min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500/40 active:scale-[0.99] transition-all flex items-center justify-between gap-2 cursor-pointer';
-          btn.innerHTML = `<code class="font-mono text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 break-all">${u}</code><span class="text-slate-400 shrink-0">${ICON_COPY}</span>`;
+          btn.className = 'w-full text-left px-4 min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500/40 active:scale-[0.99] transition-all flex items-center justify-between gap-3 cursor-pointer';
+          btn.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-6 font-mono text-xs text-slate-400 tabular-nums shrink-0">${String(idx + 1).padStart(2, '0')}</span>
+              <code class="font-mono text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 break-all">${u}</code>
+            </div>
+            <span class="text-slate-400 shrink-0">${ICON_COPY}</span>
+          `;
           btn.addEventListener('click', () => copyText(u, 'UUIDをコピーしました'));
-          box.appendChild(btn);
+          uuidListWrap.appendChild(btn);
         });
-        uuidListWrap.appendChild(box);
-
-        if (andCopy) {
-          copyText(uuidList.join('\n'), cnt > 1 ? `${cnt}件のUUIDを生成＆コピーしました` : 'UUIDを生成＆コピーしました');
-        }
       }
 
-      document.getElementById('btnUuidGenCopy').addEventListener('click', () => renderUUIDs(true));
-      [uuidCountInput, uuidUpper, uuidNoHyphen].forEach(el => el.addEventListener('input', () => renderUUIDs(false)));
-      document.querySelectorAll('.uuid-cnt-chip').forEach(b => {
-        b.addEventListener('click', () => {
-          uuidCountInput.value = b.dataset.count;
-          renderUUIDs(false);
-        });
-      });
-      renderUUIDs(false);
+      document.getElementById('btnUuidRegen').addEventListener('click', renderUUIDs);
+      document.getElementById('btnUuidCopyAll').addEventListener('click', () => copyText(uuidList.join('\n'), `${uuidList.length}件のUUIDをコピーしました`));
+      uuidCountSlider.addEventListener('input', () => { uuidCountInput.value = uuidCountSlider.value; renderUUIDs(); });
+      uuidCountInput.addEventListener('input', renderUUIDs);
+      [uuidUpper, uuidNoHyphen, uuidBraces].forEach(el => el.addEventListener('change', renderUUIDs));
+      document.querySelectorAll('.uuid-cnt-chip').forEach(b => b.addEventListener('click', () => { uuidCountInput.value = b.dataset.count; renderUUIDs(); }));
+      renderUUIDs();
 
       // ==========================================
       // 3. IP / CIDR 計算
       // ==========================================
       const cidrIpInput = document.getElementById('cidrIpInput');
       const cidrSlider = document.getElementById('cidrSlider');
-      const cidrPrefixLabel = document.getElementById('cidrPrefixLabel');
+      const cidrSelect = document.getElementById('cidrSelect');
       const cidrError = document.getElementById('cidrError');
-      const cidrMainResults = document.getElementById('cidrMainResults');
-      const cidrDetailInfo = document.getElementById('cidrDetailInfo');
-      const cidrBinaryBox = document.getElementById('cidrBinaryBox');
+      const cidrTypeBadge = document.getElementById('cidrTypeBadge');
+      const btnCopyNormCidr = document.getElementById('btnCopyNormCidr');
+      const cidrSummaryHosts = document.getElementById('cidrSummaryHosts');
+      const cidrResultsGrid = document.getElementById('cidrResultsGrid');
+      const cidrBinaryRows = document.getElementById('cidrBinaryRows');
+
+      for (let i = 0; i <= 32; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `/${i}`;
+        if (i === 24) opt.selected = true;
+        cidrSelect.appendChild(opt);
+      }
 
       function parseIPv4(s) {
         const p = s.trim().split('.');
@@ -1120,15 +1334,16 @@
 
       function getIpType(n) {
         const a = (n >>> 24) & 255, b = (n >>> 16) & 255;
-        if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return 'プライベートIP (RFC 1918)';
-        if (a === 127) return 'ループバック (127.0.0.0/8)';
-        if (a === 169 && b === 254) return 'リンクローカル (APIPA)';
-        if (a === 100 && b >= 64 && b <= 127) return '共有アドレス空間 (CGNAT)';
+        if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return 'プライベート (RFC 1918)';
+        if (a === 100 && b >= 64 && b <= 127) return 'CGNAT (RFC 6598)';
+        if (a === 127) return 'ループバック';
+        if (a === 169 && b === 254) return 'リンクローカル';
         if (a >= 224 && a <= 239) return 'マルチキャスト';
         if (a >= 240) return '予約済み';
-        return 'パブリックIP (グローバル)';
+        return 'グローバル';
       }
 
+      let lastNormCidr = '';
       function updateCIDR() {
         let raw = cidrIpInput.value.trim();
         let prefix = parseInt(cidrSlider.value, 10);
@@ -1139,9 +1354,9 @@
           if (!isNaN(p) && p >= 0 && p <= 32) {
             prefix = p;
             cidrSlider.value = p;
+            cidrSelect.value = p;
           }
         }
-        cidrPrefixLabel.textContent = `/${prefix}`;
 
         const ipNum = parseIPv4(raw);
         if (ipNum === null) {
@@ -1159,63 +1374,92 @@
 
         let hosts = 0, range = '', bcastStr = intToIPv4(bcast);
         if (prefix === 32) {
-          hosts = 1; range = intToIPv4(net); bcastStr = 'なし (/32)';
+          hosts = 1; range = `${intToIPv4(net)} (単一ホスト)`; bcastStr = 'なし (/32)';
         } else if (prefix === 31) {
-          hosts = 2; range = `${intToIPv4(net)} - ${intToIPv4(bcast)}`; bcastStr = 'なし (/31 P2P)';
+          hosts = 2; range = `${intToIPv4(net)} - ${intToIPv4(bcast)} (RFC 3021 P2P)`; bcastStr = 'なし (/31)';
         } else {
           hosts = Math.max(0, total - 2);
           range = `${intToIPv4((net + 1) >>> 0)} - ${intToIPv4((bcast - 1) >>> 0)}`;
         }
 
-        const rows = [
-          { label: 'ネットワーク', val: `${intToIPv4(net)}/${prefix}`, copy: `${intToIPv4(net)}/${prefix}`, accent: true },
-          { label: 'ホスト範囲', val: range, copy: range },
-          { label: 'ホスト数', val: hosts.toLocaleString(), copy: String(hosts) },
-          { label: 'ブロードキャスト', val: bcastStr, copy: intToIPv4(bcast) },
-          { label: 'サブネットマスク', val: intToIPv4(mask), copy: intToIPv4(mask) }
+        lastNormCidr = `${intToIPv4(net)}/${prefix}`;
+        btnCopyNormCidr.textContent = lastNormCidr;
+        cidrTypeBadge.textContent = getIpType(ipNum);
+        cidrSummaryHosts.textContent = hosts.toLocaleString();
+
+        const items = [
+          { label: 'ネットワークアドレス', val: intToIPv4(net), copy: intToIPv4(net) },
+          { label: 'ブロードキャストアドレス', val: bcastStr, copy: intToIPv4(bcast) },
+          { label: 'サブネットマスク', val: intToIPv4(mask), copy: intToIPv4(mask) },
+          { label: 'ワイルドカードマスク', val: intToIPv4(wild), copy: intToIPv4(wild) },
+          { label: '利用可能ホスト範囲', val: range, copy: range, span2: true },
+          { label: '総IP数 / 利用可能ホスト数', val: `${total.toLocaleString()} / ${hosts.toLocaleString()}`, copy: `${hosts}` },
+          { label: '正規化 CIDR 表記', val: lastNormCidr, copy: lastNormCidr }
         ];
 
-        cidrMainResults.innerHTML = rows.map(r => `
-          <button type="button" data-copy="${r.copy}" class="cidr-row w-full px-4 py-3 min-h-[52px] flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 active:bg-slate-100 dark:active:bg-slate-800 transition-colors cursor-pointer">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">${r.label}</span>
-            <span class="font-mono text-sm font-bold text-right break-all ${r.accent ? 'text-indigo-600 dark:text-indigo-400' : ''}">${r.val}</span>
+        cidrResultsGrid.innerHTML = items.map(it => `
+          <button type="button" data-copy="${it.copy}" class="cidr-copy-card ${it.span2 ? 'sm:col-span-2' : ''} text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-500/40 active:scale-[0.99] transition-all cursor-pointer">
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">${it.label}</div>
+            <div class="mt-1 font-mono text-sm sm:text-base font-bold break-all tabular-nums">${it.val}</div>
           </button>
         `).join('');
 
-        cidrMainResults.querySelectorAll('.cidr-row').forEach(b => {
+        cidrResultsGrid.querySelectorAll('.cidr-copy-card').forEach(b => {
           b.addEventListener('click', () => copyText(b.dataset.copy));
         });
 
-        cidrDetailInfo.innerHTML = `
-          <div class="flex justify-between gap-2"><span class="text-xs text-slate-500 dark:text-slate-400">ワイルドカード</span><span class="font-mono text-xs font-semibold">${intToIPv4(wild)}</span></div>
-          <div class="flex justify-between gap-2"><span class="text-xs text-slate-500 dark:text-slate-400">アドレス種別</span><span class="text-xs font-semibold">${getIpType(ipNum)}</span></div>
-        `;
+        // 32ビット2進数ビジュアライザ
+        const binRows = [
+          { title: '入力 IP', num: ipNum },
+          { title: 'サブネットマスク', num: mask },
+          { title: 'ネットワーク', num: net }
+        ];
 
-        // 4オクテット 2x2グリッドでスマホでも崩れない2進数表示
-        const bin = net.toString(2).padStart(32, '0');
-        let octHtml = '';
-        for (let o = 0; o < 4; o++) {
-          let bits = '';
-          for (let b = 0; b < 8; b++) {
-            const idx = o * 8 + b;
-            const cls = idx < prefix ? 'text-indigo-600 dark:text-indigo-400' : 'text-emerald-600 dark:text-emerald-400';
-            bits += `<span class="font-bold ${cls}">${bin[idx]}</span>`;
+        cidrBinaryRows.innerHTML = binRows.map(r => {
+          const bin = r.num.toString(2).padStart(32, '0');
+          let octs = '';
+          for (let o = 0; o < 4; o++) {
+            let bits = '';
+            for (let b = 0; b < 8; b++) {
+              const idx = o * 8 + b;
+              const cls = idx < prefix ? 'text-indigo-600 dark:text-indigo-400' : 'text-emerald-600 dark:text-emerald-400';
+              bits += `<span class="${cls}">${bin[idx]}</span>`;
+            }
+            octs += `<div class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center tracking-wider">${bits}</div>`;
           }
-          octHtml += `<div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center tracking-widest">${bits}</div>`;
-        }
-        cidrBinaryBox.innerHTML = octHtml;
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-500 dark:text-slate-400">${r.title}</span>
+                <span class="font-mono text-slate-400 tabular-nums">${intToIPv4(r.num)}</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono text-xs font-bold">${octs}</div>
+            </div>
+          `;
+        }).join('');
       }
 
+      btnCopyNormCidr.addEventListener('click', () => copyText(lastNormCidr));
       cidrIpInput.addEventListener('input', updateCIDR);
       cidrSlider.addEventListener('input', () => {
+        cidrSelect.value = cidrSlider.value;
         const ipOnly = cidrIpInput.value.split('/')[0].trim() || '192.168.1.10';
         cidrIpInput.value = `${ipOnly}/${cidrSlider.value}`;
         updateCIDR();
       });
+      cidrSelect.addEventListener('change', () => {
+        cidrSlider.value = cidrSelect.value;
+        const ipOnly = cidrIpInput.value.split('/')[0].trim() || '192.168.1.10';
+        cidrIpInput.value = `${ipOnly}/${cidrSelect.value}`;
+        updateCIDR();
+      });
+      document.querySelectorAll('.cidr-preset').forEach(b => {
+        b.addEventListener('click', () => { cidrIpInput.value = b.dataset.cidr; updateCIDR(); });
+      });
       updateCIDR();
 
       // ==========================================
-      // 4. 転送時間計算
+      // 4. 転送時間・単位変換
       // ==========================================
       const trSizeInput = document.getElementById('trSizeInput');
       const trSizeUnit = document.getElementById('trSizeUnit');
@@ -1225,12 +1469,21 @@
       const trEffLabel = document.getElementById('trEffLabel');
       const trEffBadge = document.getElementById('trEffBadge');
       const trResultTime = document.getElementById('trResultTime');
+      const trResultSec = document.getElementById('trResultSec');
       const trTheoTime = document.getElementById('trTheoTime');
+      const trEffSpeed = document.getElementById('trEffSpeed');
       const trSpeedConv = document.getElementById('trSpeedConv');
       const trSizeConv = document.getElementById('trSizeConv');
+      const trTotalBitsBytes = document.getElementById('trTotalBitsBytes');
 
-      const SIZE_BYTES = { KB: 1e3, MB: 1e6, GB: 1e9, TB: 1e12, MiB: 1024**2, GiB: 1024**3, TiB: 1024**4 };
-      const SPEED_BPS = { Kbps: 1e3, Mbps: 1e6, Gbps: 1e9, 'KB/s': 8e3, 'MB/s': 8e6, 'GB/s': 8e9 };
+      const SIZE_BYTES = {
+        B: 1, KB: 1e3, MB: 1e6, GB: 1e9, TB: 1e12,
+        KiB: 1024, MiB: 1024**2, GiB: 1024**3, TiB: 1024**4
+      };
+      const SPEED_BPS = {
+        Kbps: 1e3, Mbps: 1e6, Gbps: 1e9,
+        'KB/s': 8e3, 'MB/s': 8e6, 'GB/s': 8e9
+      };
 
       function fmtDur(sec) {
         if (!isFinite(sec) || sec <= 0) return '-';
@@ -1248,8 +1501,8 @@
       }
 
       function fmtNum(n) {
-        if (n === 0) return '0';
-        if (n >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
+        if (!isFinite(n) || n === 0) return '0';
+        if (n >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
         if (n >= 1) return n.toFixed(2).replace(/\.?0+$/, '');
         return n.toPrecision(3);
       }
@@ -1263,170 +1516,215 @@
         trEffLabel.textContent = `${eff}%`;
         trEffBadge.textContent = eff;
 
+        document.querySelectorAll('.tr-eff-chip').forEach(b => {
+          const on = Number(b.dataset.eff) === eff;
+          b.className = on
+            ? 'tr-eff-chip px-2.5 min-h-[32px] rounded-lg text-xs font-bold border border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 cursor-pointer'
+            : 'tr-eff-chip px-2.5 min-h-[32px] rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-500 cursor-pointer';
+        });
+
         const bytes = size * SIZE_BYTES[trSizeUnit.value];
         const bits = bytes * 8;
         const bps = speed * SPEED_BPS[trSpeedUnit.value];
+        const effBps = bps * (eff / 100);
 
         if (bits > 0 && bps > 0) {
           const theo = bits / bps;
-          const real = bits / (bps * (eff / 100));
+          const real = bits / effBps;
           lastTrText = fmtDur(real);
           trResultTime.textContent = lastTrText;
+          trResultSec.textContent = `総秒数: ${real.toLocaleString(undefined, { maximumFractionDigits: 2 })} 秒`;
           trTheoTime.textContent = fmtDur(theo);
+          trEffSpeed.textContent = `${fmtNum(effBps / 1e6)} Mbps / ${fmtNum(effBps / 8e6)} MB/s / ${fmtNum(effBps / (8 * 1024**2))} MiB/s`;
         } else {
           lastTrText = '';
           trResultTime.textContent = '-';
+          trResultSec.textContent = '-';
           trTheoTime.textContent = '-';
+          trEffSpeed.textContent = '-';
         }
 
         const spItems = [
-          ['Mbps', bps / 1e6], ['Gbps', bps / 1e9],
-          ['MB/s', bps / 8e6], ['GB/s', bps / 8e9]
+          ['bps', bps], ['Kbps', bps / 1e3], ['Mbps', bps / 1e6], ['Gbps', bps / 1e9],
+          ['KB/s', bps / 8e3], ['MB/s', bps / 8e6], ['MiB/s', bps / (8 * 1024**2)], ['GB/s', bps / 8e9]
         ];
         trSpeedConv.innerHTML = spItems.map(([u, v]) => `
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex justify-between">
-            <span class="text-slate-400">${u}</span><span class="font-bold">${fmtNum(v)}</span>
-          </div>
+          <button type="button" data-copy="${fmtNum(v)} ${u}" class="tr-copy-cell p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 text-left cursor-pointer">
+            <div class="text-[11px] text-slate-400">${u}</div>
+            <div class="font-bold truncate mt-0.5">${fmtNum(v)}</div>
+          </button>
         `).join('');
 
         const szItems = [
-          ['GB (10進)', bytes / 1e9], ['GiB (2進)', bytes / (1024**3)],
-          ['MB (10進)', bytes / 1e6], ['MiB (2進)', bytes / (1024**2)]
+          ['KB (SI)', bytes / 1e3], ['MB (SI)', bytes / 1e6], ['GB (SI)', bytes / 1e9], ['TB (SI)', bytes / 1e12],
+          ['KiB (IEC)', bytes / 1024], ['MiB (IEC)', bytes / (1024**2)], ['GiB (IEC)', bytes / (1024**3)], ['TiB (IEC)', bytes / (1024**4)]
         ];
         trSizeConv.innerHTML = szItems.map(([u, v]) => `
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex justify-between">
-            <span class="text-slate-400">${u}</span><span class="font-bold">${fmtNum(v)}</span>
-          </div>
+          <button type="button" data-copy="${fmtNum(v)} ${u}" class="tr-copy-cell p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 text-left cursor-pointer">
+            <div class="text-[11px] text-slate-400">${u}</div>
+            <div class="font-bold truncate mt-0.5">${fmtNum(v)}</div>
+          </button>
         `).join('');
+
+        trTotalBitsBytes.innerHTML = `
+          <button type="button" data-copy="${Math.round(bytes)}" class="tr-copy-cell p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 flex justify-between items-center gap-2 cursor-pointer">
+            <span class="text-slate-400">総バイト数</span><span class="font-bold truncate">${Math.round(bytes).toLocaleString()} B</span>
+          </button>
+          <button type="button" data-copy="${Math.round(bits)}" class="tr-copy-cell p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 flex justify-between items-center gap-2 cursor-pointer">
+            <span class="text-slate-400">総ビット数</span><span class="font-bold truncate">${Math.round(bits).toLocaleString()} bit</span>
+          </button>
+        `;
+
+        document.querySelectorAll('.tr-copy-cell').forEach(b => {
+          b.addEventListener('click', () => copyText(b.dataset.copy));
+        });
       }
 
       [trSizeInput, trSizeUnit, trSpeedInput, trSpeedUnit, trEffSlider].forEach(el => el.addEventListener('input', updateTransfer));
-      document.getElementById('btnCopyTransferResult').addEventListener('click', () => copyText(lastTrText, '転送時間をコピーしました'));
+      document.querySelectorAll('.tr-size-preset').forEach(b => b.addEventListener('click', () => { trSizeInput.value = b.dataset.val; trSizeUnit.value = b.dataset.unit; updateTransfer(); }));
+      document.querySelectorAll('.tr-speed-preset').forEach(b => b.addEventListener('click', () => { trSpeedInput.value = b.dataset.val; trSpeedUnit.value = b.dataset.unit; updateTransfer(); }));
+      document.querySelectorAll('.tr-eff-chip').forEach(b => b.addEventListener('click', () => { trEffSlider.value = b.dataset.eff; updateTransfer(); }));
+      document.getElementById('btnCopyTransferResult').addEventListener('click', () => copyText(lastTrText, '予想転送時間をコピーしました'));
       updateTransfer();
 
       // ==========================================
-      // 5. テキスト / ハッシュ
+      // 5. テキスト / JSON / ハッシュ
       // ==========================================
       const txtInput = document.getElementById('txtInput');
       const txtOutput = document.getElementById('txtOutput');
+      const txtError = document.getElementById('txtError');
       const txtStatChars = document.getElementById('txtStatChars');
+      const txtStatLines = document.getElementById('txtStatLines');
       const txtStatBytes = document.getElementById('txtStatBytes');
-      const txtActionBtns = document.getElementById('txtActionBtns');
-      const txtTransformError = document.getElementById('txtTransformError');
-      const txtPanelHash = document.getElementById('txtPanel-hash');
-      const txtPanelTransform = document.getElementById('txtPanel-transform');
+      const hashUpper = document.getElementById('hashUpper');
+      const hashVerifyInput = document.getElementById('hashVerifyInput');
+      const hashVerifyBadge = document.getElementById('hashVerifyBadge');
 
-      let currentTxtMode = 'hash';
-
-      async function calcHash(algo, text) {
-        if (!window.crypto || !window.crypto.subtle) return 'HTTPSまたはlocalhostで利用可能';
-        const buf = await crypto.subtle.digest(algo, new TextEncoder().encode(text));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-
-      async function updateTextStatsAndHash() {
-        const s = txtInput.value;
-        txtStatChars.textContent = `${s.length.toLocaleString()} 文字`;
-        txtStatBytes.textContent = `${new TextEncoder().encode(s).length.toLocaleString()} B`;
-
-        if (currentTxtMode === 'hash') {
-          try {
-            document.getElementById('outSha256').textContent = await calcHash('SHA-256', s);
-            document.getElementById('outSha512').textContent = await calcHash('SHA-512', s);
-            document.getElementById('outSha1').textContent = await calcHash('SHA-1', s);
-          } catch (_) {}
-        }
-      }
+      const HASH_ALGOS = ['SHA-256', 'SHA-384', 'SHA-512', 'SHA-1'];
+      let currentHashes = {};
 
       function showTxtErr(msg) {
-        txtTransformError.textContent = msg || '';
-        txtTransformError.classList.toggle('hidden', !msg);
+        txtError.textContent = msg || '';
+        txtError.classList.toggle('hidden', !msg);
       }
 
-      function setTxtMode(mode) {
-        currentTxtMode = mode;
-        showTxtErr('');
-        document.querySelectorAll('.txt-mode-btn').forEach(b => {
-          const on = b.dataset.txtMode === mode;
-          b.className = on
-            ? 'txt-mode-btn min-h-[40px] rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs transition-all cursor-pointer'
-            : 'txt-mode-btn min-h-[40px] rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 transition-all cursor-pointer';
-        });
+      function sortJsonKeys(obj) {
+        if (Array.isArray(obj)) return obj.map(sortJsonKeys);
+        if (obj !== null && typeof obj === 'object') {
+          return Object.keys(obj).sort().reduce((acc, k) => {
+            acc[k] = sortJsonKeys(obj[k]);
+            return acc;
+          }, {});
+        }
+        return obj;
+      }
 
-        const isHash = mode === 'hash';
-        txtPanelHash.classList.toggle('hidden', !isHash);
-        txtPanelTransform.classList.toggle('hidden', isHash);
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
 
-        if (isHash) {
-          updateTextStatsAndHash();
+      function unescapeHtml(s) {
+        const ta = document.createElement('textarea');
+        ta.innerHTML = s;
+        return ta.value;
+      }
+
+      function verifyHash() {
+        const target = hashVerifyInput.value.trim().toLowerCase();
+        if (!target) {
+          hashVerifyBadge.classList.add('hidden');
           return;
         }
+        hashVerifyBadge.classList.remove('hidden');
+        const matched = HASH_ALGOS.find(a => currentHashes[a] && currentHashes[a].toLowerCase() === target);
+        if (matched) {
+          hashVerifyBadge.textContent = `一致 (${matched})`;
+          hashVerifyBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+        } else {
+          hashVerifyBadge.textContent = '不一致';
+          hashVerifyBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400';
+        }
+      }
 
-        txtActionBtns.innerHTML = '';
-        const makeBtn = (label, fn) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.textContent = label;
-          b.className = 'min-h-[44px] rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white active:scale-[0.98] transition-all cursor-pointer';
-          b.addEventListener('click', fn);
-          return b;
-        };
+      async function updateTextStatsAndHashes() {
+        const s = txtInput.value;
+        txtStatChars.textContent = `${s.length.toLocaleString()} 文字`;
+        txtStatLines.textContent = `${(s ? s.split(/\r\n|\r|\n/).length : 0).toLocaleString()} 行`;
+        txtStatBytes.textContent = `${new TextEncoder().encode(s).length.toLocaleString()} B`;
 
-        if (mode === 'json') {
-          txtActionBtns.appendChild(makeBtn('JSON 整形', () => {
-            showTxtErr('');
-            try { txtOutput.value = JSON.stringify(JSON.parse(txtInput.value), null, 2); }
-            catch (e) { showTxtErr(`JSONエラー: ${e.message}`); }
-          }));
-          txtActionBtns.appendChild(makeBtn('JSON 圧縮', () => {
-            showTxtErr('');
-            try { txtOutput.value = JSON.stringify(JSON.parse(txtInput.value)); }
-            catch (e) { showTxtErr(`JSONエラー: ${e.message}`); }
-          }));
-        } else if (mode === 'base64') {
-          txtActionBtns.appendChild(makeBtn('エンコード', () => {
-            showTxtErr('');
-            try {
-              const bytes = new TextEncoder().encode(txtInput.value);
+        if (!window.crypto || !window.crypto.subtle) {
+          HASH_ALGOS.forEach(a => { document.getElementById(`hash-${a}`).textContent = 'HTTPSまたはlocalhost環境で利用可能'; });
+          return;
+        }
+        const data = new TextEncoder().encode(s);
+        const upper = hashUpper.checked;
+        for (const algo of HASH_ALGOS) {
+          try {
+            const buf = await crypto.subtle.digest(algo, data);
+            let hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            if (upper) hex = hex.toUpperCase();
+            currentHashes[algo] = hex;
+            document.getElementById(`hash-${algo}`).textContent = hex;
+          } catch (_) {
+            document.getElementById(`hash-${algo}`).textContent = '-';
+          }
+        }
+        verifyHash();
+      }
+
+      document.querySelectorAll('[data-txt-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          showTxtErr('');
+          const act = btn.dataset.txtAct;
+          const v = txtInput.value;
+          try {
+            if (act === 'json2') txtOutput.value = JSON.stringify(JSON.parse(v), null, 2);
+            else if (act === 'json4') txtOutput.value = JSON.stringify(JSON.parse(v), null, 4);
+            else if (act === 'jsonMin') txtOutput.value = JSON.stringify(JSON.parse(v));
+            else if (act === 'jsonSort') txtOutput.value = JSON.stringify(sortJsonKeys(JSON.parse(v)), null, 2);
+            else if (act === 'b64Enc') {
+              const bytes = new TextEncoder().encode(v);
               let bin = ''; bytes.forEach(x => bin += String.fromCharCode(x));
               txtOutput.value = btoa(bin);
-            } catch (e) { showTxtErr(`エラー: ${e.message}`); }
-          }));
-          txtActionBtns.appendChild(makeBtn('デコード', () => {
-            showTxtErr('');
-            try {
-              const bin = atob(txtInput.value.trim());
+            } else if (act === 'b64Dec') {
+              const bin = atob(v.trim());
               const bytes = new Uint8Array(bin.length);
               for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
               txtOutput.value = new TextDecoder().decode(bytes);
-            } catch (_) { showTxtErr('有効なBase64文字列ではありません'); }
-          }));
-        } else if (mode === 'url') {
-          txtActionBtns.appendChild(makeBtn('エンコード', () => {
-            showTxtErr('');
-            try { txtOutput.value = encodeURIComponent(txtInput.value); }
-            catch (e) { showTxtErr(`エラー: ${e.message}`); }
-          }));
-          txtActionBtns.appendChild(makeBtn('デコード', () => {
-            showTxtErr('');
-            try { txtOutput.value = decodeURIComponent(txtInput.value); }
-            catch (_) { showTxtErr('不正なURLエンコード文字列です'); }
-          }));
-        }
-      }
-
-      document.querySelectorAll('.txt-mode-btn').forEach(b => {
-        b.addEventListener('click', () => setTxtMode(b.dataset.txtMode));
-      });
-      document.querySelectorAll('[data-hash-copy]').forEach(b => {
-        b.addEventListener('click', () => {
-          const map = { sha256: 'outSha256', sha512: 'outSha512', sha1: 'outSha1' };
-          copyText(document.getElementById(map[b.dataset.hashCopy]).textContent, 'ハッシュをコピーしました');
+            } else if (act === 'urlEnc') txtOutput.value = encodeURIComponent(v);
+            else if (act === 'urlDec') txtOutput.value = decodeURIComponent(v);
+            else if (act === 'htmlEsc') txtOutput.value = escapeHtml(v);
+            else if (act === 'htmlUnesc') txtOutput.value = unescapeHtml(v);
+          } catch (e) {
+            showTxtErr(`処理エラー: ${e.message}`);
+          }
         });
       });
-      document.getElementById('btnCopyTxtOut').addEventListener('click', () => copyText(txtOutput.value));
-      txtInput.addEventListener('input', updateTextStatsAndHash);
-      setTxtMode('hash');
+
+      document.getElementById('btnTxtClear').addEventListener('click', () => {
+        txtInput.value = '';
+        txtOutput.value = '';
+        showTxtErr('');
+        updateTextStatsAndHashes();
+      });
+      document.getElementById('btnTxtApplyToInput').addEventListener('click', () => {
+        if (!txtOutput.value) return;
+        txtInput.value = txtOutput.value;
+        updateTextStatsAndHashes();
+        showToast('出力を入力へ反映しました');
+      });
+      document.getElementById('btnTxtCopyOut').addEventListener('click', () => copyText(txtOutput.value));
+      document.querySelectorAll('[data-hash-copy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const algo = btn.dataset.hashCopy;
+          copyText(currentHashes[algo], `${algo} をコピーしました`);
+        });
+      });
+
+      txtInput.addEventListener('input', updateTextStatsAndHashes);
+      hashUpper.addEventListener('change', updateTextStatsAndHashes);
+      hashVerifyInput.addEventListener('input', verifyHash);
+      updateTextStatsAndHashes();
     })();
   </script>
 </body>
